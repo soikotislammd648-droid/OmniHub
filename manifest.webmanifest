@@ -1,0 +1,20 @@
+{
+  "id": "/OmniHub/",
+  "name": "OmniHub — One Place for Everything",
+  "short_name": "OmniHub",
+  "description": "Connect, explore, learn, shop and create with OmniHub.",
+  "start_url": "/OmniHub/",
+  "scope": "/OmniHub/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101026",
+  "theme_color": "#17152f",
+  "icons": [
+    {
+      "src": "icons/omnihub.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
