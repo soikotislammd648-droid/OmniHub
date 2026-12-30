@@ -34,7 +34,7 @@
   <header class="topbar">
     <a class="brand" href="#home"><span class="logo">O</span> OmniHub</a>
     <nav>
-      <a href="#home">Home</a><a href="#social">Social</a><a href="#travel">Travel</a><a href="#earn">Earn</a><a href="#market">Shop</a><a href="#learn">Learn</a><a href="#draw">Draw</a>
+      <a href="#home">Home</a><a href="#social">Social</a><a href="#travel">Travel</a><a href="#earn">Earn</a><a href="#market">Shop</a><a href="#photos">Photos</a><a href="#learn">Learn</a><a href="#draw">Draw</a>
     </nav>
     <button class="primary" id="loginBtn">Sign in</button>
   </header>
@@ -89,19 +89,68 @@
         <article class="card"><div class="icon">🔎</div><h3>Research & feedback</h3><p>Review public information, test website usability and share clear feedback.</p><button class="secondary taskBtn" data-task="Research and feedback">Explore tasks</button></article>
         <article class="card"><div class="icon">🏷️</div><h3>Image tagging</h3><p>Label image contents and organize digital information.</p><button class="secondary taskBtn" data-task="Image tagging">Explore tasks</button></article>
       </div>
-      <section class="photo-market card" id="photo-market">
-        <div class="photo-market-head"><div><span class="eyebrow">FREE PHOTO LIBRARY</span><h3>ছবির বিশাল সংগ্রহ</h3><p>Openverse-এর উন্মুক্ত লাইসেন্সযুক্ত ছবি খুঁজুন। সার্চ ও পৃষ্ঠা বদলালে হাজার হাজার ছবির মধ্যে ব্রাউজ করা যাবে।</p></div><span class="photo-market-count" id="photoMarketCount">ছবি খুঁজুন</span></div>
-        <form id="photoMarketSearch" class="photo-market-search"><input id="photoMarketQuery" type="search" placeholder="যেমন: nature, animals, cars, food..." aria-label="ছবি খুঁজুন" required><button class="primary" type="submit">ছবি খুঁজুন</button></form>
-        <div class="photo-market-categories" aria-label="ছবির ক্যাটাগরি">
-          <button type="button" data-photo-query="nature | landscape | forest | scenic nature">🌿 প্রকৃতি</button><button type="button" data-photo-query="mountain | mountains | mountain landscape | mountain scenery">⛰️ পাহাড়</button><button type="button" data-photo-query="lake | lakes | alpine lake | lake landscape">🏞️ ঝিল ও হ্রদ</button><button type="button" data-photo-query="river | rivers | canal | canals | river landscape | river scenery">🌊 নদী ও খাল</button><button type="button" data-photo-query="waterfall | waterfalls | cascade | falls">💧 ঝরনা</button><button type="button" data-photo-query="city | skyline | cityscape | urban landscape">🏙️ শহর</button><button type="button" data-photo-query="animal | animals | wildlife | wild animals">🐾 পশুপাখি</button><button type="button" data-photo-query="bird | birds | wild birds | bird photography">🦜 পাখি</button><button type="button" data-photo-query="flower | flowers | plants | botanical">🌸 ফুল ও গাছ</button><button type="button" data-photo-query="beach | beaches | ocean | sea | coastline">🏖️ সমুদ্রসৈকত</button><button type="button" data-photo-query="food | foods | cuisine | fruit">🍎 খাবার</button><button type="button" data-photo-query="product | products | object photography">📦 পণ্য</button><button type="button" data-photo-query="car | cars | automobile | vehicles">🚗 গাড়ি</button><button type="button" data-photo-query="architecture | building | buildings | monuments">🏛️ স্থাপত্য</button><button type="button" data-photo-query="technology | computer | electronics | gadgets">💻 প্রযুক্তি</button><button type="button" data-photo-query="people | portrait | portraits | human">👥 মানুষ</button><button type="button" data-photo-query="travel | tourism | destination | landmark">✈️ ভ্রমণ</button><button type="button" data-photo-query="art | illustration | artwork | painting">🎨 শিল্প</button><button type="button" data-photo-query="background | texture | pattern">🖼️ ব্যাকগ্রাউন্ড</button><button type="button" data-photo-query="nature | landscape | wildlife | river | mountain | ocean | city | travel">🌐 সব ছবি</button>
-        </div>
-        <p class="photo-market-status" id="photoMarketStatus" role="status" aria-live="polite">একটি ক্যাটাগরি বেছে নিন অথবা ছবি খুঁজুন।</p>
-        <div class="photo-market-grid" id="photoMarketGrid"></div>
-        <div class="photo-market-pagination"><button class="secondary" id="photoMarketPrev" type="button" disabled>আগের ছবি</button><span id="photoMarketPage">পৃষ্ঠা ১</span><button class="secondary" id="photoMarketNext" type="button" disabled>আরও ছবি</button></div>
-        <p class="notice">ছবির লাইসেন্স, নির্মাতার নাম ও মূল উৎস প্রতিটি ছবির সঙ্গে দেখানো হবে। কিছু Creative Commons লাইসেন্সে ক্রেডিট দেওয়া বা একই লাইসেন্সে পুনঃপ্রকাশের শর্ত থাকতে পারে। Openverse-ও প্রতিটি লাইসেন্সের নির্ভুলতা নিশ্চিত করে না; বাণিজ্যিক ব্যবহারের আগে মূল উৎসে শর্ত যাচাই করুন।</p>
-      </section>
+
 
       <p class="notice">Important: OmniHub does not offer guaranteed earnings yet. Task availability, rates, identity checks and withdrawals must be verified before any real work or payment. Never pay a fee to unlock a task.</p>
+    </section>
+
+    <section class="section" id="photos">
+      <div class="section-head"><div><span class="eyebrow">EXPLORE THE WORLD IN PICTURES</span><h2>বিশ্বের ছবি ও প্রকৃতি</h2><p class="section-intro">প্রকৃতি, পাহাড়, নদী, খাল ও আরও অনেক বিষয়ের বিশাল ফ্রি ফটো লাইব্রেরি।</p></div></div>
+      <section class="photo-market card" id="photo-market">
+        <div class="photo-market-head"><div><span class="eyebrow">PUBLIC FREE PHOTO LIBRARY</span><h3>🌍 ছবির বিশাল বিশ্ব সংগ্রহ</h3><p>পাহাড়, নদী, খাল, বন, সমুদ্র, ঝরনা, প্রাণী, ফুলসহ নানা বিষয়ের উন্মুক্ত লাইসেন্সের ছবি এখানে সবার জন্য দেখা যাবে। কোনো অ্যাকাউন্ট ছাড়াই ছবি দেখুন, বড় করুন, মূল উৎস ও লাইসেন্স দেখুন এবং সংরক্ষণ করুন।</p></div><span class="photo-market-count" id="photoMarketCount">ছবি খুঁজুন</span></div>
+        <form id="photoMarketSearch" class="photo-market-search"><input id="photoMarketQuery" type="search" placeholder="যেমন: green mountain, blue river, tropical forest..." aria-label="ছবি খুঁজুন" required><button class="primary" type="submit">ছবি খুঁজুন</button></form>
+        <h4>🌿 প্রকৃতি ও ভূপ্রকৃতি</h4>
+        <div class="photo-market-categories" aria-label="প্রকৃতি ও ভূপ্রকৃতির ছবির বিভাগ">
+          <button type="button" data-photo-query="nature | natural landscape | scenic nature">🌿 প্রকৃতি</button>
+          <button type="button" data-photo-query="mountain | mountains | mountain range | mountain landscape">⛰️ পাহাড়</button>
+          <button type="button" data-photo-query="hill | hills | green hills | rolling hills">🏞️ টিলা ও পাহাড়ি এলাকা</button>
+          <button type="button" data-photo-query="river | rivers | river landscape | flowing river">🌊 নদী</button>
+          <button type="button" data-photo-query="canal | canals | water canal | irrigation canal">🚣 খাল ও ক্যানেল</button>
+          <button type="button" data-photo-query="waterfall | waterfalls | cascade">💧 ঝরনা</button>
+          <button type="button" data-photo-query="lake | lakes | freshwater lake">🩵 হ্রদ ও লেক</button>
+          <button type="button" data-photo-query="forest | rainforest | tropical forest">🌳 বন ও জঙ্গল</button>
+          <button type="button" data-photo-query="jungle | tropical jungle | rainforest canopy">🌴 গহিন জঙ্গল</button>
+          <button type="button" data-photo-query="sea | ocean | blue ocean | seascape">🌊 সাগর ও মহাসাগর</button>
+          <button type="button" data-photo-query="beach | coastline | tropical beach">🏖️ সমুদ্রসৈকত</button>
+          <button type="button" data-photo-query="island | tropical island">🏝️ দ্বীপ</button>
+          <button type="button" data-photo-query="desert | sand dunes">🏜️ মরুভূমি</button>
+          <button type="button" data-photo-query="water nature | wetlands | marsh">🪷 জলাভূমি</button>
+          <button type="button" data-photo-query="cave | caves | limestone cave">🕳️ গুহা</button>
+          <button type="button" data-photo-query="glacier | icebergs | snow mountain">❄️ বরফ ও হিমবাহ</button>
+          <button type="button" data-photo-query="valley | green valley">🌄 উপত্যকা</button>
+          <button type="button" data-photo-query="sunrise | sunset | golden hour landscape">🌅 সূর্যোদয় ও সূর্যাস্ত</button>
+          <button type="button" data-photo-query="clouds | dramatic sky | blue sky">☁️ আকাশ ও মেঘ</button>
+          <button type="button" data-photo-query="rain | monsoon | rain forest">🌧️ বৃষ্টি ও বর্ষা</button>
+        </div>
+        <h4>🦋 জীবজগৎ ও উদ্ভিদ</h4>
+        <div class="photo-market-categories" aria-label="প্রাণী ও উদ্ভিদের ছবির বিভাগ">
+          <button type="button" data-photo-query="wildlife | wild animals">🐘 বন্যপ্রাণী</button>
+          <button type="button" data-photo-query="birds | bird photography">🦜 পাখি</button>
+          <button type="button" data-photo-query="fish | underwater fish">🐠 মাছ</button>
+          <button type="button" data-photo-query="butterflies | insects">🦋 প্রজাপতি ও পোকামাকড়</button>
+          <button type="button" data-photo-query="flowers | wildflowers">🌸 ফুল</button>
+          <button type="button" data-photo-query="trees | plants | botanical">🌱 গাছপালা</button>
+          <button type="button" data-photo-query="mushrooms | fungi">🍄 মাশরুম</button>
+          <button type="button" data-photo-query="underwater coral reef">🪸 প্রবাল ও সমুদ্রজীবন</button>
+        </div>
+        <h4>🌏 পৃথিবী, মানুষ ও অন্যান্য ছবি</h4>
+        <div class="photo-market-categories" aria-label="অন্যান্য ছবির বিভাগ">
+          <button type="button" data-photo-query="travel | tourism | destination">✈️ ভ্রমণ</button>
+          <button type="button" data-photo-query="village | countryside | rural life">🏡 গ্রাম ও গ্রামীণ জীবন</button>
+          <button type="button" data-photo-query="cityscape | skyline | city">🏙️ শহর</button>
+          <button type="button" data-photo-query="architecture | buildings | monuments">🏛️ স্থাপত্য</button>
+          <button type="button" data-photo-query="people | portraits | culture">👥 মানুষ ও সংস্কৃতি</button>
+          <button type="button" data-photo-query="food | fruits | vegetables">🍎 খাবার ও ফল</button>
+          <button type="button" data-photo-query="cars | vehicles | transport">🚗 যানবাহন</button>
+          <button type="button" data-photo-query="technology | computers | electronics">💻 প্রযুক্তি</button>
+          <button type="button" data-photo-query="art | illustration | painting">🎨 শিল্প</button>
+          <button type="button" data-photo-query="nature | mountain | river | forest | waterfall | ocean | wildlife | flower | travel">🌐 সব ছবি</button>
+        </div>
+        <p class="photo-market-status" id="photoMarketStatus" role="status" aria-live="polite">একটি বিভাগ বেছে নিন অথবা ছবি খুঁজুন। ছবিগুলো অনলাইন উন্মুক্ত সংগ্রহ থেকে লোড হবে।</p>
+        <div class="photo-market-grid" id="photoMarketGrid"></div>
+        <div class="photo-market-pagination"><button class="secondary" id="photoMarketPrev" type="button" disabled>আগের ছবি</button><span id="photoMarketPage">পৃষ্ঠা ১</span><button class="secondary" id="photoMarketNext" type="button" disabled>আরও ছবি</button></div>
+        <p class="notice">ছবির উৎস, নির্মাতা ও লাইসেন্স প্রতিটি ছবির সঙ্গে দেখানো হবে। কিছু Creative Commons লাইসেন্সে ক্রেডিট বা নির্দিষ্ট ব্যবহারের শর্ত থাকতে পারে। বাণিজ্যিক ব্যবহারের আগে মূল উৎসে লাইসেন্স যাচাই করুন। ছবি মূল উৎস থেকে অনলাইনে লোড হয়; OmniHub কোনো ছবির মালিকানা দাবি করে না।</p>
+      </section>
     </section>
 
     <section class="section" id="market">
