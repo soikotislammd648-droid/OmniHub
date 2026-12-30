@@ -25,7 +25,7 @@ begin
     new.id,
     coalesce(nullif(trim(new.raw_user_meta_data ->> 'display_name'), ''), 'New member'),
     case
-      when new.raw_user_meta_data ->> 'role' in ('member','business','student','teacher')
+      when new.raw_user_meta_data ->> 'role' in ('member','business','student')
       then new.raw_user_meta_data ->> 'role'
       else 'member'
     end
