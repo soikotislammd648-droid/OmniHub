@@ -61,3 +61,10 @@ assert.match(sql, /revoke insert on public\.order_requests from anon, authentica
   "Clients must not directly insert arbitrary order totals.");
 assert.doesNotMatch(sql, /create policy "Buyers create own order requests"/i,
   "Order creation must not be exposed through a permissive insert policy.");
+
+for (const table of ["learning_progress", "order_requests", "travel_reviews", "task_submissions", "photo_listings"]) {
+  const declarations = sql.match(new RegExp("create table if not exists public\\\\." + table + "\\b", "gi")) || [];
+  assert.equal(declarations.length, 1, `Feature migration must define public.${table} exactly once.`);
+}
+assert.equal((sql.match(/create or replace function public\\.create_order_request/gi) || []).length, 1,
+  "The feature migration must define the order function exactly once.");
