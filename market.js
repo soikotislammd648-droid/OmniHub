@@ -73,7 +73,7 @@
       card.append(label, title, description, price);
       const add = document.createElement("button");
       add.type = "button"; add.className = "primary addcart"; add.textContent = "Add to cart";
-      add.dataset.currency = product.currency || "USD"; add.dataset.price = String(product.price);
+      add.dataset.currency = product.currency || "USD"; add.dataset.price = String(product.price); add.dataset.productId = product.id;
       card.appendChild(add);
       return card;
     }
