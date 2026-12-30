@@ -23,6 +23,7 @@ jobs:
         run: |
           node --check app.js
           node --check auth.js
+          node --check social.js
           node --check supabase-config.js
       - name: Check required frontend and backend files
         run: |
