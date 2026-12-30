@@ -53,11 +53,11 @@ const orderFunction = sql.slice(
   sql.indexOf("create or replace function public.create_order_request"),
   sql.indexOf('drop policy if exists "Buyers read own order requests"')
 );
-assert.match(orderFunction, /security definer\\s+set search_path = ''/i,
+assert.match(orderFunction, /security definer\s+set search_path = ''/i,
   "Order creation must run through a locked-down database function.");
-assert.match(orderFunction, /returning inserted_order\\.id into v_order_id/i,
+assert.match(orderFunction, /returning inserted_order\.id into v_order_id/i,
   "The order function must return the inserted order ID.");
-assert.match(sql, /revoke insert on public\\.order_requests from anon, authenticated/i,
+assert.match(sql, /revoke insert on public\.order_requests from anon, authenticated/i,
   "Clients must not directly insert arbitrary order totals.");
 assert.doesNotMatch(sql, /create policy "Buyers create own order requests"/i,
   "Order creation must not be exposed through a permissive insert policy.");
