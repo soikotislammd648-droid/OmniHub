@@ -16,7 +16,7 @@ OmniHub is an all-in-one web platform MVP combining social connection, travel di
 - Three built-in starter courses (Mathematics, Programming and English) with short lessons, answer checks and local progress; account sync requires the feature upgrade SQL
 - Touch/mouse drawing canvas with PNG export
 - Travel inspiration cards with map links and community reviews (requires the feature upgrade SQL; sample ratings remain illustrative)
-- Local photo selection and preview; no server upload or payouts
+- Authenticated photo portfolio uploads with pending review; no buyer checkout or creator payouts
 - Authenticated task-sample submissions; these are not paid tasks
 - Installable PWA shell and service worker
 
