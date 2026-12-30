@@ -126,12 +126,6 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#chatBtn")?.addEventListener("click", openMessages);
   $("#newChatBtn")?.addEventListener("click", openMessages);
 
-  $("#videoBtn")?.addEventListener("click", () => {
-    info("Video calls", "Video calling is not active yet. It requires WebRTC, signaling, a secure backend and safeguards before real users can call each other.");
-  });
-  $("#audioBtn")?.addEventListener("click", () => {
-    info("Audio calls", "Audio calling is not active yet. It requires WebRTC, signaling, a secure backend and safeguards before real users can call each other.");
-  });
 
   $$(".addcart").forEach((button) => {
     button.addEventListener("click", () => {
