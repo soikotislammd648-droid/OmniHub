@@ -1,51 +1,68 @@
 # OmniHub
 
-OmniHub is an all-in-one web platform MVP combining social, business, shopping, learning and creative tools.
+OmniHub is an all-in-one web platform MVP combining social connection, travel discovery, creator tools, shopping, learning and drawing.
 
-## Current working scope
+## Live website
 
-- Responsive, mobile-friendly landing page and navigation
-- Local demo profile creation for member, business and student roles
-- Demo messaging and call information screens (not live communication)
-- Demo shopping cart (no orders or payments)
-- Course preview screens (no course database or progress tracking)
-- Drawing canvas with touch/stylus support and PNG export
-- Featured world-travel destination cards with map links (illustrative ratings, not verified reviews)
-- Small online-task discovery categories with clear non-guaranteed earnings notices
-- Local photo selection/preview for a future creator marketplace (not uploaded or sold yet)
-- Marketplace category filters and sample product cards (no checkout or payments)
+- GitHub Pages: https://soikotislammd648-droid.github.io/OmniHub/
+- Source repository: https://github.com/soikotislammd648-droid/OmniHub
 
-## Important security and product status
+## What currently works in the static MVP
 
-This repository currently contains a **static frontend MVP**. The local demo profile is stored in the browser and is not authentication. It must not be used for real accounts or sensitive information.
+- Responsive landing page and section navigation
+- Local demo profile saved in the current browser only
+- Informational demo screens for messages and audio/video calls
+- Local demo shopping cart and category filters
+- Course preview cards
+- Touch/mouse drawing canvas with PNG export
+- Travel inspiration cards with map links
+- Local photo selection and preview
+- Installable PWA shell and service worker
 
-The following production features are **not implemented**:
-- Secure registration, login, password reset and account verification
-- User profiles, friend relationships, moderation and reporting
-- Private real-time messaging, media upload and notifications
-- Audio/video calls and call signaling
-- Business listings, inventory, orders, refunds and payments
-- Course authoring, enrollment, lesson storage and progress
-- Admin dashboard, audit logs, backups and abuse prevention
+## Important limitations
 
-GitHub Pages can host static files only. Production functionality requires a backend, database, storage, identity provider, and (for payments/calls) appropriately configured third-party services. No credentials or service configuration have been supplied, so these features cannot safely be activated from this repository alone.
+The current public site is a **static frontend MVP**, not a finished production platform.
 
-**Never commit passwords, private API keys, payment secrets, or service-account credentials to this repository.**
+- Sign-in is a local browser demo, not a secure online account.
+- Messages are not sent or stored online.
+- Audio/video calls are not connected.
+- Product cards and cart are demonstrations; checkout, orders, refunds and delivery are not active.
+- Photo selection is local only; uploads, licensing, sales and payouts are not active.
+- Task cards are examples; no paid task provider or guaranteed earnings is connected.
+- Travel ratings are illustrative placeholders, not verified community reviews.
+- The Android workflow builds a debug APK wrapper that opens the website; it is not a Play Store release.
 
-## Supabase backend foundation
+Do not enter sensitive personal, payment or account information into the demo.
 
-A starter schema with row-level security and project setup instructions are available in [`supabase/schema.sql`](supabase/schema.sql) and [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md). The schema is not active until the owner creates a Supabase project and runs it in the SQL Editor. The frontend is not yet connected to a live project.
+## Backend foundation
 
-## Local checks
+A starter Supabase schema and setup guide are included:
+- [Supabase schema](supabase/schema.sql)
+- [Supabase setup](SUPABASE_SETUP.md)
 
-The repository includes a GitHub Actions workflow that checks JavaScript syntax on pull requests and pushes. It does not prove that external services or production features work.
+The schema has not been confirmed as deployed to an owner's Supabase project, and the frontend is not connected to a live backend. Production use requires creating and configuring the backend, reviewing security policies, enabling email authentication, configuring storage and testing with separate accounts.
 
-## GitHub Pages publishing
+Never commit passwords, database credentials, payment secrets, Supabase service-role keys or private API tokens to this repository. Only public client configuration may be placed in browser code after the backend is secured.
 
-To publish this static MVP:
-1. Open the repository **Settings → Pages**.
-2. Select **Deploy from a branch**.
-3. Select **main** and **/(root)**, then save.
-4. Wait for GitHub Pages to finish publishing and verify the public URL.
+## Recommended production order
 
-The current fixes are being prepared on the `omnihub-stability-fixes` branch in a pull request. They are not live until that pull request is merged and Pages publishes the updated main branch.
+1. Establish a custom domain and verified owner-controlled Google Search Console property.
+2. Configure Supabase Auth, database, row-level security, storage and backups.
+3. Connect real profiles and account recovery.
+4. Implement messaging, blocking, reporting and moderation.
+5. Add seller listings and safe image upload.
+6. Add payment provider integration through server-side functions, then orders/refunds.
+7. Add courses and student progress.
+8. Add WebRTC calling with signaling and abuse controls.
+9. Add real travel reviews with moderation and source attribution.
+10. Build, sign and test Android release artifacts; complete Google Play policy and store-listing requirements.
+
+See [PRODUCTION_ROADMAP.md](PRODUCTION_ROADMAP.md) for dependencies and release gates.
+
+## Publishing and checks
+
+GitHub Pages serves the static site from the repository's configured publishing source. Changes merged to main may become public after the Pages deployment completes.
+
+GitHub Actions validates JavaScript syntax and required frontend files. A successful syntax check does not prove that external services, payments, accounts or calls work.
+
+The Android Actions workflow creates a **debug APK artifact** for testing only. A signed release build, privacy policy, data-safety declarations, store assets, developer account setup and Google Play review are still required before Play Store publication.
