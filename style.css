@@ -75,3 +75,6 @@
 .learning-bangladesh-services>p{color:var(--muted);line-height:1.65}
 .learning-bangladesh-services .learning-official-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:650px){.learning-bangladesh-services{padding:15px}.learning-bangladesh-services .learning-official-grid{grid-template-columns:1fr}}
+
+/* Saved books in the global catalogue */
+.saved-learning-area{margin-top:24px;padding-top:18px;border-top:1px solid var(--border)}.saved-learning-area h4{margin:0 0 8px}.saved-learning-area .learning-book-results{margin-top:12px}.paper-actions button:disabled{opacity:.7;cursor:default}
