@@ -13,7 +13,7 @@ OmniHub is an all-in-one web platform MVP combining social connection, travel di
 - Local demo profile saved in the current browser only
 - Informational demo screens for messages and audio/video calls
 - Local demo shopping cart and category filters
-- Course preview cards
+- Three built-in starter courses (Mathematics, Programming and English) with short lessons, answer checks and device-local progress
 - Touch/mouse drawing canvas with PNG export
 - Travel inspiration cards with map links
 - Local photo selection and preview
