@@ -26,3 +26,17 @@ assert.match(auth, /signUp\(/, "Email registration flow should remain present.")
 assert.match(auth, /signInWithPassword\(/, "Password sign-in flow should remain present.");
 assert.match(cart, /order_requests/, "Cart should save order requests, not claim payment.");
 console.log("OmniHub security regression checks passed.");
+
+const market = read("market.js");
+assert.match(market, /add\.dataset\.productId = product\.id/,
+  "Live marketplace cart buttons must carry the database product ID.");
+assert.match(cart, /client\.rpc\("create_order_request"/,
+  "Orders must be created through the server-side price-checking function.");
+assert.doesNotMatch(cart, /from\("order_requests"\)\.insert/,
+  "Browsers must not be allowed to submit client-calculated order totals.");
+assert.match(sql, /create or replace function public\.create_order_request/i,
+  "The database must expose a server-side order request function.");
+assert.match(sql, /sum\(price\*quantity\)/i,
+  "Order totals must be calculated from current database product prices.");
+assert.match(sql, /grant execute on function public\.create_order_request\(jsonb\) to authenticated/i,
+  "Only authenticated users should be able to call the order function.");
