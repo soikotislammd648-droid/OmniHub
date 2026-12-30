@@ -11,47 +11,62 @@
  });
 })();
 
-/* Searchable free-photo catalogue powered by Openverse. Images remain hosted by their original providers. */
+/* Searchable free-photo catalogue: Openverse first, Wikimedia Commons fallback. */
 (() => {
  document.addEventListener("DOMContentLoaded", () => {
-  const root=document.getElementById("photo-market");
-  if(!root) return;
-  const form=root.querySelector("#photoMarketSearch"),queryInput=root.querySelector("#photoMarketQuery");
+  const root=document.getElementById("photo-market"); if(!root)return;
+  const form=root.querySelector("#photoMarketSearch"),input=root.querySelector("#photoMarketQuery");
   const grid=root.querySelector("#photoMarketGrid"),status=root.querySelector("#photoMarketStatus");
   const count=root.querySelector("#photoMarketCount"),pageLabel=root.querySelector("#photoMarketPage");
   const prev=root.querySelector("#photoMarketPrev"),next=root.querySelector("#photoMarketNext");
-  let query="",page=1,pageCount=1,loading=false;
-  const esc=value=>String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  function card(item){
-   const title=esc(item.title||"Untitled photo"),creator=esc(item.creator||"Creator not listed");
-   const license=esc((item.license||"").toUpperCase()+(item.license_version?" "+item.license_version:""));
-   const image=item.thumbnail||item.url,source=item.foreign_landing_url||item.detail_url||item.url;
-   const attribution=esc(item.attribution||((item.title||"Image")+" by "+(item.creator||"Unknown creator")+" · "+(item.license||"Check license")));
-   const downloadable=item.url||source;
-   return '<article class="photo-market-card"><a class="photo-market-image" href="'+esc(source)+'" target="_blank" rel="noopener noreferrer" aria-label="মূল ছবি ও লাইসেন্স দেখুন"><img src="'+esc(image)+'" alt="'+title+'" loading="lazy" referrerpolicy="no-referrer"></a><div class="photo-market-info"><h4>'+title+'</h4><p>ছবির নির্মাতা: '+creator+'</p><p class="photo-market-license">লাইসেন্স: '+(license||"মূল উৎসে যাচাই করুন")+'</p><div class="photo-market-actions"><a class="secondary" href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">উৎস ও লাইসেন্স</a><a class="primary" href="'+esc(downloadable)+'" target="_blank" rel="noopener noreferrer" download>ফ্রি ছবি নিন</a></div><small>'+attribution+'</small></div></article>';
+  let query="",page=1,pageCount=1,loading=false,sourceMode="commons";
+  const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function renderCard(x){
+   const title=esc(x.title),creator=esc(x.creator||"নির্মাতার তথ্য দেখুন"),license=esc(x.license||"লাইসেন্স যাচাই করুন");
+   const image=x.image,source=x.source,download=x.download||x.image,credit=esc(x.credit||"মূল উৎসে ছবির শর্ত দেখুন");
+   return '<article class="photo-market-card"><a class="photo-market-image" href="'+esc(source)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(image)+'" alt="'+title+'" loading="lazy" referrerpolicy="no-referrer"></a><div class="photo-market-info"><h4>'+title+'</h4><p>ছবির নির্মাতা: '+creator+'</p><p class="photo-market-license">লাইসেন্স: '+license+'</p><div class="photo-market-actions"><a class="secondary" href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">উৎস ও লাইসেন্স</a><a class="primary" href="'+esc(download)+'" target="_blank" rel="noopener noreferrer" download>ফ্রি ছবি নিন</a></div><small>'+credit+'</small></div></article>';
   }
-  async function search(nextPage=1){
-   if(loading||!query)return;loading=true;page=nextPage;grid.replaceChildren();status.textContent="ছবি খোঁজা হচ্ছে…";prev.disabled=true;next.disabled=true;
+  async function searchCommons(q,p){
+   const u=new URL("https://commons.wikimedia.org/w/api.php");
+   Object.entries({action:"query",format:"json",origin:"*",generator:"search",gsrsearch:"filetype:bitmap "+q,gsrnamespace:"6",gsrlimit:"20",gsroffset:String((p-1)*20),prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:"640"}).forEach(([k,v])=>u.searchParams.set(k,v));
+   const r=await fetch(u.toString());if(!r.ok)throw new Error("Wikimedia Commons সার্ভার উত্তর দিচ্ছে না ("+r.status+")");
+   const d=await r.json(),pages=Object.values(d.query?.pages||{});
+   return pages.filter(z=>z.imageinfo?.[0]?.thumburl||z.imageinfo?.[0]?.url).map(z=>{
+    const info=z.imageinfo[0],meta=info.extmetadata||{};
+    const clean=v=>String(v?.value||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
+    const license=clean(meta.LicenseShortName)||clean(meta.UsageTerms)||"উৎসে যাচাই করুন";
+    const creator=clean(meta.Artist)||"Wikimedia contributor";
+    return {title:z.title.replace(/^File:/,""),creator,license,image:info.thumburl||info.url,download:info.url,source:info.descriptionurl||"https://commons.wikimedia.org",credit:creator+" · "+license};
+   });
+  }
+  async function searchOpenverse(q,p){
+   const u=new URL("https://api.openverse.org/v1/images/");
+   u.searchParams.set("q",q);u.searchParams.set("page",String(p));u.searchParams.set("page_size","20");u.searchParams.set("mature","false");
+   const r=await fetch(u.toString(),{headers:{Accept:"application/json"}});
+   if(!r.ok)throw new Error("Openverse "+r.status);
+   const d=await r.json();
+   return (d.results||[]).filter(x=>x.thumbnail&&(x.url||x.foreign_landing_url)).map(x=>({title:x.title||"Untitled photo",creator:x.creator,license:(x.license||"").toUpperCase()+" "+(x.license_version||""),image:x.thumbnail,download:x.url,source:x.foreign_landing_url||x.detail_url||x.url,credit:x.attribution}));
+  }
+  async function search(p=1){
+   if(loading||!query)return;loading=true;page=p;grid.replaceChildren();status.textContent="অনুমোদিত ছবি খোঁজা হচ্ছে…";prev.disabled=next.disabled=true;
    try{
-    const url=new URL("https://api.openverse.org/v1/images/");
-    url.searchParams.set("q",query);url.searchParams.set("page",String(page));url.searchParams.set("page_size","20");
-    url.searchParams.set("license_type","commercial");url.searchParams.set("mature","false");
-    const response=await fetch(url.toString(),{headers:{Accept:"application/json"}});
-    if(!response.ok)throw new Error(response.status===429?"অনেক অনুরোধ হয়েছে। একটু পরে আবার চেষ্টা করুন।":"ছবির সার্ভার এখন উত্তর দিচ্ছে না।");
-    const data=await response.json();pageCount=Math.max(1,Number(data.page_count)||1);
-    const items=(data.results||[]).filter(item=>item.thumbnail&&(item.url||item.foreign_landing_url));
-    count.textContent=(Number(data.result_count)||0).toLocaleString()+"টি ফলাফল";
-    pageLabel.textContent="পৃষ্ঠা "+page+" / "+pageCount;
-    if(!items.length){status.textContent="এই শব্দে ছবি পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।";return;}
-    grid.innerHTML=items.map(card).join("");
-    status.textContent=items.length+"টি ছবি দেখানো হচ্ছে · মোট আনুমানিক "+(Number(data.result_count)||0).toLocaleString()+"টি ফলাফল।";
-    prev.disabled=page<=1;next.disabled=page>=pageCount;
-   }catch(error){status.textContent=error.message||"ছবি লোড করা যায়নি।";count.textContent="লোড হয়নি";}
+    let items=[];
+    try{items=await searchOpenverse(query,p);sourceMode="openverse";}catch(e){items=[];}
+    if(!items.length){items=await searchCommons(query,p);sourceMode="commons";}
+    if(!items.length){status.textContent="এই শব্দে ছবি পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন।";count.textContent="০টি ছবি";pageCount=1;pageLabel.textContent="পৃষ্ঠা ১";return;}
+    grid.innerHTML=items.map(renderCard).join("");
+    count.textContent="ছবি "+items.length+"টি";
+    pageCount=sourceMode==="commons"?Math.max(1,p+1):Math.max(1,p+1);
+    pageLabel.textContent="পৃষ্ঠা "+p+" · "+(sourceMode==="commons"?"Wikimedia Commons":"Openverse");
+    status.textContent=items.length+"টি উন্মুক্ত লাইসেন্সের ছবি পাওয়া গেছে। আরও দেখতে পরের পৃষ্ঠা চাপুন।";
+    prev.disabled=p<=1;next.disabled=items.length<20;
+   }catch(e){status.textContent="ছবি লোড হয়নি: "+(e.message||"ইন্টারনেট সংযোগ পরীক্ষা করুন");count.textContent="লোড হয়নি";}
    finally{loading=false;}
   }
-  form.addEventListener("submit",event=>{event.preventDefault();query=queryInput.value.trim();if(query)search(1);});
-  root.querySelectorAll("[data-photo-query]").forEach(button=>button.addEventListener("click",()=>{query=button.dataset.photoQuery;queryInput.value=query;search(1);}));
+  form.addEventListener("submit",e=>{e.preventDefault();query=input.value.trim();if(query)search(1);});
+  root.querySelectorAll("[data-photo-query]").forEach(b=>b.addEventListener("click",()=>{query=b.dataset.photoQuery;input.value=query;search(1);}));
   prev.addEventListener("click",()=>{if(page>1)search(page-1);});
-  next.addEventListener("click",()=>{if(page<pageCount)search(page+1);});
+  next.addEventListener("click",()=>{if(page<pageCount+1)search(page+1);});
+  query="nature landscape";input.value=query;search(1);
  });
 })();
