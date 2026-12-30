@@ -28,6 +28,10 @@ GitHub Pages can host static files only. Production functionality requires a bac
 
 **Never commit passwords, private API keys, payment secrets, or service-account credentials to this repository.**
 
+## Supabase backend foundation
+
+A starter schema with row-level security and project setup instructions are available in [`supabase/schema.sql`](supabase/schema.sql) and [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md). The schema is not active until the owner creates a Supabase project and runs it in the SQL Editor. The frontend is not yet connected to a live project.
+
 ## Local checks
 
 The repository includes a GitHub Actions workflow that checks JavaScript syntax on pull requests and pushes. It does not prove that external services or production features work.
