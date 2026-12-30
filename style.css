@@ -69,3 +69,9 @@
 .portal-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 .portal-actions>*{display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:650px){.learning-bangladesh-zone{padding:15px}.learning-official-grid{grid-template-columns:1fr}.portal-actions>*{width:100%}}
+
+/* Bangladesh student one-stop services */
+.learning-bangladesh-services{margin:24px 0;padding:22px}
+.learning-bangladesh-services>p{color:var(--muted);line-height:1.65}
+.learning-bangladesh-services .learning-official-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:650px){.learning-bangladesh-services{padding:15px}.learning-bangladesh-services .learning-official-grid{grid-template-columns:1fr}}
