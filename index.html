@@ -337,6 +337,27 @@
   <script src="cart.js"></script>
   <script src="photos.js"></script>
   <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const photoSets = {
+      social:["https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=80","https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80","https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80"],
+      shop:["https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80","https://images.unsplash.com/photo-1509358271058-acd22cc93898?auto=format&fit=crop&w=900&q=80","https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=900&q=80"],
+      earn:["https://images.unsplash.com/photo-1455390582262-044c154dce2d?auto=format&fit=crop&w=900&q=80","https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80","https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=900&q=80"],
+      market:["https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80","https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=900&q=80","https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=80"],
+      learn:["https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=80","https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=900&q=80","https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=900&q=80"],
+      draw:["https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=80"]
+    };
+    Object.entries(photoSets).forEach(([id,urls])=>{
+      const section=document.getElementById(id);if(!section)return;
+      const cards=id==="draw"?[section.querySelector(".draw-wrap")]:[...section.querySelectorAll(".card")];
+      cards.filter(Boolean).forEach((card,i)=>{
+        if(card.querySelector(":scope > .feature-photo"))return;
+        const img=document.createElement("img");img.className="feature-photo";img.src=urls[i%urls.length];
+        img.alt=(card.querySelector("h3,h2")?.textContent||id)+" — feature photo";img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";card.prepend(img);
+      });
+    });
+  });
+  </script>
+  <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(console.error));
     }
