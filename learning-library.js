@@ -85,6 +85,55 @@
         if(timeoutId) clearTimeout(timeoutId);
       }
     }
+    // Search the live Project Gutenberg public-domain catalogue (32 results per page).
+    const openResults=$("openBookResults"), openCount=$("openBookCount"), openStatus=$("openBookStatus"), moreOpen=$("loadMoreOpenBooks");
+    let openNext=null, openTotal=0, openLoaded=0, openRequest=0;
+    function openBookCard(book){
+      const formats=book.formats||{};
+      const readUrl=formats["text/html"]||formats["text/html; charset=utf-8"]||formats["text/plain; charset=utf-8"]||formats["text/plain"]||formats["application/epub+zip"];
+      const author=(book.authors||[]).map(a=>a.name).join(", ")||"লেখক উল্লেখ নেই";
+      const topics=(book.subjects||[]).slice(0,2).join(" · ");
+      return '<article class="card learning-resource"><span class="eyebrow">PUBLIC DOMAIN · '+esc((book.languages||[]).join(", ").toUpperCase())+'</span><h3>'+esc(book.title)+'</h3><p>'+esc(author)+'</p><p class="book-meta">'+esc(topics||"উন্মুক্ত ডিজিটাল বই")+'</p><p class="book-meta">ডাউনলোড: '+Number(book.download_count||0).toLocaleString()+'</p>'+(readUrl?'<a class="primary" href="'+esc(readUrl)+'" target="_blank" rel="noopener noreferrer">বই পড়ুন বিনামূল্যে ↗</a>':'<span class="book-meta">অনলাইন পড়ার ফরম্যাট পাওয়া যায়নি</span>')+'</article>';
+    }
+    async function loadOpenBooks(append=false){
+      const request=++openRequest;
+      const q=$("openBookSearch")?.value.trim()||"", topic=$("openBookTopic")?.value.trim()||"", lang=$("openBookLanguage")?.value||"";
+      const params=new URLSearchParams(); params.set("page_size","32"); params.set("sort","popular");
+      if(q) params.set("search",q);
+      if(topic) params.set("topic",topic);
+      if(lang) params.set("languages",lang);
+      const url=append&&openNext?openNext:"https://gutendex.com/books/?"+params.toString();
+      if(!append){openResults.innerHTML='<article class="card learning-resource"><p>বই খোঁজা হচ্ছে…</p></article>';openLoaded=0;openTotal=0;}
+      openStatus.textContent="উন্মুক্ত বইয়ের ক্যাটালগ থেকে তথ্য আনা হচ্ছে…";
+      moreOpen.hidden=true;
+      try{
+        const response=await fetch(url,{headers:{Accept:"application/json"}});
+        if(!response.ok) throw new Error("ক্যাটালগ সার্ভার উত্তর দেয়নি ("+response.status+")");
+        const data=await response.json();
+        if(request!==openRequest) return;
+        openTotal=Number(data.count)||0;openNext=data.next||null;
+        const items=data.results||[];
+        if(!append) openResults.innerHTML="";
+        if(items.length) openResults.insertAdjacentHTML("beforeend",items.map(openBookCard).join(""));
+        openLoaded+=items.length;
+        openCount.textContent=openTotal.toLocaleString()+"টি পাওয়া যায় · "+openLoaded.toLocaleString()+"টি দেখানো হচ্ছে";
+        if(!openLoaded) openResults.innerHTML='<article class="card learning-resource"><p>এই অনুসন্ধানে বই পাওয়া যায়নি। অন্য নাম বা বিষয় দিয়ে চেষ্টা করুন।</p></article>';
+        moreOpen.hidden=!openNext;
+        openStatus.textContent="বইগুলো Project Gutenberg-এর উন্মুক্ত পাবলিক-ডোমেইন ক্যাটালগ থেকে এসেছে। OmniHub-এ কপি করে রাখা হয়নি; মূল উৎসে বিনামূল্যে পড়ুন।";
+      }catch(error){
+        if(request!==openRequest) return;
+        openCount.textContent="তথ্য পাওয়া যায়নি";
+        openStatus.textContent="বাহ্যিক বইয়ের ক্যাটালগে এখন সংযোগ করা যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।";
+        if(!append) openResults.innerHTML='<article class="card learning-resource"><p>এই মুহূর্তে উন্মুক্ত বইয়ের সার্ভারে সংযোগ নেই।</p></article>';
+      }
+    }
+    $("searchOpenBooks")?.addEventListener("click",()=>loadOpenBooks(false));
+    $("resetOpenBooks")?.addEventListener("click",()=>{$("openBookSearch").value="";$("openBookTopic").value="";$("openBookLanguage").value="";loadOpenBooks(false);});
+    moreOpen?.addEventListener("click",()=>loadOpenBooks(true));
+    $("openBookSearch")?.addEventListener("keydown",e=>{if(e.key==="Enter")loadOpenBooks(false);});
+    $("openBookTopic")?.addEventListener("keydown",e=>{if(e.key==="Enter")loadOpenBooks(false);});
+    loadOpenBooks();
+
     const voiceButton=$("learningVoiceBtn");
     const voiceStatus=$("learningVoiceStatus");
     if(voiceButton){
