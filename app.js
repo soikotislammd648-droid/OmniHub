@@ -161,6 +161,16 @@ document.addEventListener("DOMContentLoaded", () => {
     ]
   };
 
+  function updateCourseProgress() {
+    ["Mathematics", "Programming", "Languages"].forEach((course) => {
+      const label = document.querySelector('[data-course-progress="' + course + '"]');
+      if (!label) return;
+      const completed = Math.min(3, Math.max(0, Number(localStorage.getItem("omnihub_progress_" + course) || 0)));
+      label.textContent = completed + " / 3 lessons completed";
+      label.setAttribute("aria-label", course + ": " + completed + " of 3 lessons completed");
+    });
+  }
+
   $(".lesson").forEach((button) => {
     button.addEventListener("click", () => {
       const card = button.closest(".card");
@@ -188,6 +198,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             index += 1;
             localStorage.setItem("omnihub_progress_" + course, String(index));
+            updateCourseProgress();
             if (index < lessons.length) {
               openModal({
                 title: "Correct! Lesson completed",
@@ -325,4 +336,5 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   updateLoginButton();
+  updateCourseProgress();
 });
