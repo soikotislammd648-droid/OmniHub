@@ -69,23 +69,21 @@ for (const table of ["learning_progress", "order_requests", "travel_reviews", "t
 assert.equal(sql.split("create or replace function public.create_order_request").length - 1, 1,
   "The feature migration must define the order function exactly once.");
 
-assert.match(calls, /getUserMedia\\(/,
+assert.ok(calls.includes("getUserMedia("),
   "Audio/video calls must request real microphone or camera media.");
-assert.match(calls, /new RTCPeerConnection\\(/,
+assert.ok(calls.includes("new RTCPeerConnection("),
   "Calls must establish a real WebRTC peer connection.");
 assert.ok(calls.includes('table: "call_signals"'),
   "Calls must subscribe to authenticated signaling events.");
-assert.match(calls, /sendSignal\\("offer"/,
+assert.ok(calls.includes('sendSignal("offer"'),
   "Call initiation must send a WebRTC offer to the recipient.");
-assert.match(calls, /sendSignal\\("answer"/,
+assert.ok(calls.includes('sendSignal("answer"'),
   "Call acceptance must return a WebRTC answer.");
-assert.match(sql, /create table if not exists public\\.call_signals/i,
+assert.ok(sql.includes("create table if not exists public.call_signals"),
   "The database migration must create the private call signaling table.");
 assert.ok(sql.includes("Call participants read their signals"),
   "Only call participants may read signaling messages.");
 assert.ok(sql.includes("Signed-in users send call signals"),
   "Only authenticated callers may create signaling messages.");
-assert.match(indexHtml(), /calls\\.js/,
+assert.ok(read("index.html").includes("calls.js"),
   "The published page must load the real call module.");
-
-function indexHtml() { return read("index.html"); }
