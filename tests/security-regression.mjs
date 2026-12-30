@@ -49,10 +49,9 @@ assert.ok(photoUpload >= 0 && photoInsert > photoUpload,
 assert.ok(photoSignedUrl === -1 || photoSignedUrl > photoInsert,
   "Signed photo URLs must not be requested before the listing row exists, because storage RLS checks listing ownership.");
 
-const orderFunction = sql.slice(
-  sql.indexOf("create or replace function public.create_order_request"),
-  sql.indexOf('drop policy if exists "Buyers read own order requests"')
-);
+const orderFunctionStart = sql.indexOf("create or replace function public.create_order_request");
+const orderFunctionEnd = sql.indexOf("$;", orderFunctionStart) + 3;
+const orderFunction = sql.slice(orderFunctionStart, orderFunctionEnd);
 assert.match(orderFunction, /security definer\s+set search_path = ''/i,
   "Order creation must run through a locked-down database function.");
 assert.match(orderFunction, /returning inserted_order\.id into v_order_id/i,
