@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function openModal({ title, text, actionText = "Close", showInput = false, inputPlaceholder = "Your name", onAction = null }) {
     if (!modal) return;
-    modalReturnFocus = document.activeElement;
+    if (!modal.classList.contains("show")) modalReturnFocus = document.activeElement;
     modalTitle.textContent = title;
     modalText.textContent = text;
     if (modalAction) {
