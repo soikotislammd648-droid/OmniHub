@@ -11,6 +11,7 @@ const APP_SHELL = [
   "./travel.js",
   "./tasks.js",
   "./cart.js",
+  "./photos.js",
   "./supabase-config.js",
   "./manifest.webmanifest",
   "./icons/omnihub.svg"
