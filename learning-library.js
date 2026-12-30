@@ -26,9 +26,26 @@
       results.innerHTML=filtered.map((b,i)=>'<article class="card learning-resource"><span class="eyebrow">'+esc(b.country)+' · '+esc(b.education_level)+'</span><h3>'+esc(b.book_title)+'</h3><p>'+esc(b.description||"বিনামূল্যে অনলাইনে পড়ুন।")+'</p><p class="book-meta">বিষয়: '+esc(b.subject)+' · ভাষা: '+esc(b.language||"উল্লেখ নেই")+'</p><p class="book-meta">'+esc(b.publisher||"")+' · উন্মুক্ত অনলাইন বই</p><button type="button" class="primary book-read" data-book-index="'+i+'">বই পড়ুন বিনামূল্যে</button></article>').join("");
       results.querySelectorAll(".book-read").forEach(btn=>btn.addEventListener("click",()=>openReader(filtered[Number(btn.dataset.bookIndex)])));
     }
-    function openReader(book){
+    async function openReader(book){
       if(!book || !book.source_url) {
         status.textContent="এই বইটির পড়ার লিংক এখনো যোগ করা হয়নি।";
+        return;
+      }
+      if(!client){
+        status.textContent="বই পড়ার আগে OmniHub অ্যাকাউন্ট পরিষেবা সংযুক্ত থাকা প্রয়োজন।";
+        return;
+      }
+      try{
+        const {data,error}=await client.auth.getSession();
+        if(error) throw error;
+        if(!data.session?.user){
+          status.textContent="বই পড়তে আগে OmniHub অ্যাকাউন্ট তৈরি করে Sign in করুন।";
+          const login=$("loginBtn");
+          if(login) login.click();
+          return;
+        }
+      }catch(error){
+        status.textContent="অ্যাকাউন্ট যাচাই করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";
         return;
       }
       const dialog=$("learningReader"), frame=$("learningReaderFrame"), title=$("learningReaderTitle"), fallback=$("learningReaderFallback");
@@ -137,7 +154,7 @@
       const canRead=book.ebook_access==="public"||book.ebook_access==="borrowable"||book.has_fulltext===true;
       const detail=key?"https://openlibrary.org"+key:"https://openlibrary.org/";
       const title=book.title||"শিরোনাম নেই";
-      const readAction=canRead?'<button type="button" class="primary" data-wide-read="'+esc(detail)+'" data-wide-title="'+esc(title)+'">OmniHub-এ পড়ুন</button>':'<a class="secondary" href="'+esc(detail)+'" target="_blank" rel="noopener noreferrer">বইয়ের তথ্য / প্রাপ্যতা ↗</a>';
+      const readAction='<button type="button" class="'+(canRead?"primary":"secondary")+'" data-wide-read="'+esc(detail)+'" data-wide-title="'+esc(title)+'">'+(canRead?"OmniHub-এ পড়ুন":"বইয়ের তথ্য / পড়ার সুযোগ দেখুন")+'</button>';
       return '<article class="card learning-resource"><span class="eyebrow">OPEN LIBRARY · '+esc(year)+'</span><h3>'+esc(title)+'</h3><p>'+esc(authors)+'</p><p class="book-meta">'+esc((book.subject||[]).slice(0,3).join(" · ")||"বিষয় উল্লেখ নেই")+'</p><div class="paper-actions">'+readAction+'<button type="button" class="secondary" data-save-wide="'+esc(detail)+'" data-save-title="'+esc(title)+'" data-save-author="'+esc(authors)+'">পরে পড়ার জন্য রাখুন ☆</button></div></article>';
     }
     async function searchWideBooks(reset=true){
