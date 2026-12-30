@@ -90,6 +90,19 @@
         <article class="card"><div class="icon">🏷️</div><h3>Image tagging</h3><p>Label image contents and organize digital information.</p><button class="secondary taskBtn" data-task="Image tagging">Explore tasks</button></article>
       </div>
       <div class="card photo-upload-card"><div><span class="eyebrow">SELL YOUR PHOTOS</span><h3>Turn your photography into a portfolio</h3><p>Prepare original photos, add titles and describe where they were taken. Photo sales and payouts need a verified seller account and payment provider.</p></div><div class="upload-actions"><label class="secondary upload-label" for="photoInput">Choose photos</label><input id="photoInput" type="file" accept="image/*" multiple><span id="photoStatus" class="upload-status">No photos selected</span><button class="primary" id="photoSubmit">Prepare photo listing</button></div><div id="photoPreview" class="photo-preview"></div></div>
+
+      <section class="photo-market card" id="photo-market">
+        <div class="photo-market-head"><div><span class="eyebrow">FREE PHOTO LIBRARY</span><h3>ছবির বিশাল সংগ্রহ</h3><p>Openverse-এর উন্মুক্ত লাইসেন্সযুক্ত ছবি খুঁজুন। সার্চ ও পৃষ্ঠা বদলালে হাজার হাজার ছবির মধ্যে ব্রাউজ করা যাবে।</p></div><span class="photo-market-count" id="photoMarketCount">ছবি খুঁজুন</span></div>
+        <form id="photoMarketSearch" class="photo-market-search"><input id="photoMarketQuery" type="search" placeholder="যেমন: nature, animals, cars, food..." aria-label="ছবি খুঁজুন" required><button class="primary" type="submit">ছবি খুঁজুন</button></form>
+        <div class="photo-market-categories" aria-label="জনপ্রিয় ক্যাটাগরি">
+          <button type="button" data-photo-query="nature">🌿 Nature</button><button type="button" data-photo-query="animals">🐾 Animals</button><button type="button" data-photo-query="cars">🚗 Cars</button><button type="button" data-photo-query="food">🍎 Food</button><button type="button" data-photo-query="technology">💻 Technology</button><button type="button" data-photo-query="people">👥 People</button><button type="button" data-photo-query="travel">✈️ Travel</button><button type="button" data-photo-query="architecture">🏙️ Buildings</button><button type="button" data-photo-query="flowers">🌸 Flowers</button><button type="button" data-photo-query="background texture">🎨 Backgrounds</button>
+        </div>
+        <p class="photo-market-status" id="photoMarketStatus" role="status" aria-live="polite">একটি ক্যাটাগরি বেছে নিন অথবা ছবি খুঁজুন।</p>
+        <div class="photo-market-grid" id="photoMarketGrid"></div>
+        <div class="photo-market-pagination"><button class="secondary" id="photoMarketPrev" type="button" disabled>আগের ছবি</button><span id="photoMarketPage">পৃষ্ঠা ১</span><button class="secondary" id="photoMarketNext" type="button" disabled>আরও ছবি</button></div>
+        <p class="notice">ছবির লাইসেন্স, নির্মাতার নাম ও মূল উৎস প্রতিটি ছবির সঙ্গে দেখানো হবে। কিছু Creative Commons লাইসেন্সে ক্রেডিট দেওয়া বা একই লাইসেন্সে পুনঃপ্রকাশের শর্ত থাকতে পারে। Openverse-ও প্রতিটি লাইসেন্সের নির্ভুলতা নিশ্চিত করে না; বাণিজ্যিক ব্যবহারের আগে মূল উৎসে শর্ত যাচাই করুন।</p>
+      </section>
+
       <p class="notice">Important: OmniHub does not offer guaranteed earnings yet. Task availability, rates, identity checks and withdrawals must be verified before any real work or payment. Never pay a fee to unlock a task.</p>
     </section>
 
