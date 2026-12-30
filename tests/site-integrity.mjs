@@ -25,5 +25,5 @@ assert.match(html, /<meta name="viewport"/i, "The page should include a mobile v
 
 const photoQueries = [...html.matchAll(/data-photo-query="([^"]+)"/g)].map((match) => match[1]);
 assert.ok(photoQueries.length >= 20, "The photo library should expose its complete category directory.");
-assert.ok(photoQueries.every((query) => !/\\bOR\\b/.test(query)), "Photo category queries must use Openverse-supported pipe OR syntax.");
+assert.ok(photoQueries.every((query) => !/\bOR\b/.test(query)), "Photo category queries must use Openverse-supported pipe OR syntax.");
 console.log(`OmniHub site integrity checks passed: ${ids.length} unique IDs, ${new Set(anchors).size} valid in-page links, ${new Set(localAssets).size} local assets.`);
