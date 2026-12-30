@@ -115,6 +115,30 @@
       </div>
     </section>
 
+    <section class="section learning-library" id="learning-library">
+      <div class="section-head"><div><span class="eyebrow">ASIA-WIDE BOOK LIBRARY</span><h2>Books & curriculum</h2><p class="section-intro">Choose a country, education level and subject to find official textbooks and openly licensed study books.</p></div></div>
+      <div class="learning-filters card">
+        <label for="learningCountry">Country</label>
+        <select id="learningCountry">
+          <option value="Bangladesh" selected>Bangladesh — priority</option><option>Malaysia</option><option>India</option><option>Pakistan</option><option>Nepal</option><option>Sri Lanka</option><option>Bhutan</option><option>Maldives</option><option>Afghanistan</option><option>China</option><option>Japan</option><option>South Korea</option><option>North Korea</option><option>Indonesia</option><option>Thailand</option><option>Vietnam</option><option>Philippines</option><option>Singapore</option><option>Myanmar</option><option>Cambodia</option><option>Laos</option><option>Brunei</option><option>Mongolia</option><option>Timor-Leste</option><option>Other Asian country</option>
+        </select>
+        <label for="learningLevel">Education level</label>
+        <select id="learningLevel">
+          <option value="Nursery–KG">Nursery – Kindergarten</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option><option>Diploma</option><option>Bachelor's Degree</option><option>Master's Degree</option>
+        </select>
+        <label for="learningSubject">Subject</label>
+        <select id="learningSubject">
+          <option>All subjects</option><option>Bangla / Native language</option><option>English</option><option>Mathematics</option><option>Science</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>ICT / Computer Science</option><option>Programming</option><option>History</option><option>Geography</option><option>Social Studies</option><option>Economics</option><option>Accounting</option><option>Business Studies</option><option>Arts</option><option>Religion & Ethics</option><option>Other</option>
+        </select>
+        <button class="primary" id="findLearningBooks" type="button">Find books & resources</button>
+      </div>
+      <div id="learningBookResults" class="learning-book-results" aria-live="polite">
+        <article class="card learning-resource"><span class="eyebrow">BANGLADESH · OFFICIAL SOURCE</span><h3>NCTB textbooks</h3><p>National Curriculum and Textbook Board — official textbook and curriculum information. Select your class and subject on the NCTB website.</p><a class="primary" href="https://www.nctb.gov.bd/" target="_blank" rel="noopener">Visit NCTB website ↗</a></article>
+        <article class="card learning-resource"><span class="eyebrow">OPEN TEXTBOOKS</span><h3>OpenStax library</h3><p>Free, openly licensed textbooks for selected science, mathematics, business and college subjects.</p><a class="secondary" href="https://openstax.org/subjects" target="_blank" rel="noopener">Browse free textbooks ↗</a></article>
+      </div>
+      <p class="notice">Book availability varies by country, grade and year. OmniHub links to official or openly licensed sources; it does not claim that every Asian textbook has already been uploaded. Copyrighted books will only be hosted with permission.</p>
+    </section>
+
     <section class="section" id="draw">
       <div class="section-head"><div><span class="eyebrow">CREATIVE</span><h2>Draw something</h2></div><button class="secondary" id="clearCanvas">Clear</button></div>
       <div class="draw-wrap card"><canvas id="canvas" width="1000" height="420"></canvas><div class="draw-tools"><label>Color <input id="color" type="color" value="#6d5dfc"></label><label>Size <input id="size" type="range" min="1" max="40" value="6"></label><button class="primary" id="saveDrawing">Save drawing</button></div></div>
