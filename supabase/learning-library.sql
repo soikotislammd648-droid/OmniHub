@@ -55,3 +55,28 @@ create policy "Anyone reads published exam papers" on public.learning_exam_paper
 revoke insert,update,delete on public.learning_books from anon,authenticated;
 revoke insert,update,delete on public.learning_exam_papers from anon,authenticated;
 grant select on public.learning_books,public.learning_exam_papers to anon,authenticated;
+
+
+-- Private-owner upload workflow for licensed/public-domain book files.
+-- Public read is intentional so students can open published book files in OmniHub.
+insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
+values (
+  'learning-books',
+  'learning-books',
+  true,
+  52428800,
+  array['application/pdf','text/plain','text/html','application/epub+zip']
+)
+on conflict (id) do update
+set public=true,
+    file_size_limit=52428800,
+    allowed_mime_types=excluded.allowed_mime_types;
+
+drop policy if exists "Public reads learning book files" on storage.objects;
+create policy "Public reads learning book files"
+on storage.objects for select
+to anon, authenticated
+using (bucket_id='learning-books');
+
+-- Uploads are not open to ordinary users. The project owner/admin uploads
+-- only files they own or are licensed to distribute through the Supabase dashboard.
