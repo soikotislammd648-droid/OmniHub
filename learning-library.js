@@ -27,7 +27,11 @@
       results.querySelectorAll(".book-read").forEach(btn=>btn.addEventListener("click",()=>openReader(filtered[Number(btn.dataset.bookIndex)])));
     }
     async function openReader(book){
-      const source=book&&(book.viewer_url||book.source_url);
+      let source=book&&(book.viewer_url||book.source_url);
+      if(book&&book.storage_path&&client?.storage){
+        const {data}=client.storage.from("learning-books").getPublicUrl(book.storage_path);
+        if(data?.publicUrl) source=data.publicUrl;
+      }
       if(!source){
         status.textContent="এই বইটির অনুমোদিত পড়ার কপি এখনো যোগ করা হয়নি।";
         return;
@@ -46,7 +50,7 @@
       else {status.textContent="এই ডিভাইসে OmniHub Reader চালু করা যাচ্ছে না।";return;}
       // Plain-text public-domain editions are rendered directly in OmniHub.
       // Other licensed/publisher pages are displayed in the in-app frame.
-      if(source.toLowerCase().split("?")[0].endsWith(".txt")){
+      if(source.toLowerCase().split("?")[0].endsWith(".txt")||source.toLowerCase().split("?")[0].endsWith(".txt.utf-8")){
         try{
           const response=await fetch(source,{headers:{Accept:"text/plain"}});
           if(!response.ok) throw new Error("বইয়ের লেখা পাওয়া যায়নি");
@@ -168,7 +172,7 @@
       const canRead=book.ebook_access==="public"||book.ebook_access==="borrowable"||book.has_fulltext===true;
       const detail=key?"https://openlibrary.org"+key:"https://openlibrary.org/";
       const title=book.title||"শিরোনাম নেই";
-      const readAction='<button type="button" class="'+(canRead?"primary":"secondary")+'" data-wide-read="'+esc(detail)+'" data-wide-title="'+esc(title)+'">'+(canRead?"OmniHub-এ পড়ুন":"বইয়ের তথ্য / পড়ার সুযোগ দেখুন")+'</button>';
+      const readAction='<button type="button" class="'+(canRead?"primary":"secondary")+'" data-wide-read="'+esc(detail)+'" data-wide-title="'+esc(title)+'">'+(canRead?"পড়ার / ধার নেওয়ার পৃষ্ঠা খুলুন":"বইয়ের তথ্য দেখুন")+'</button>';
       return '<article class="card learning-resource"><span class="eyebrow">OPEN LIBRARY · '+esc(year)+'</span><h3>'+esc(title)+'</h3><p>'+esc(authors)+'</p><p class="book-meta">'+esc((book.subject||[]).slice(0,3).join(" · ")||"বিষয় উল্লেখ নেই")+'</p><div class="paper-actions">'+readAction+'<button type="button" class="secondary" data-save-wide="'+esc(detail)+'" data-save-title="'+esc(title)+'" data-save-author="'+esc(authors)+'">পরে পড়ার জন্য রাখুন ☆</button></div></article>';
     }
     async function searchWideBooks(reset=true){
