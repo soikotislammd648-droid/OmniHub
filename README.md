@@ -11,7 +11,7 @@ OmniHub is an all-in-one web platform MVP combining social connection, travel di
 
 - Responsive landing page and section navigation
 - Local demo profile saved in the current browser only
-- Informational demo screens for messages and audio/video calls
+- Supabase-backed direct messaging interface (requires the live schema and authenticated accounts); audio/video calls remain informational placeholders
 - Local demo shopping cart and category filters
 - Three built-in starter courses (Mathematics, Programming and English) with short lessons, answer checks and device-local progress
 - Touch/mouse drawing canvas with PNG export
@@ -24,7 +24,7 @@ OmniHub is an all-in-one web platform MVP combining social connection, travel di
 The current public site is a **static frontend MVP**, not a finished production platform.
 
 - Sign-in is a local browser demo, not a secure online account.
-- Messages are not sent or stored online.
+- Direct messaging code is present, but it only works after the owner deploys the Supabase schema and tests it with separate accounts. It has not been verified against a live database.
 - Audio/video calls are not connected.
 - Product cards and cart are demonstrations; checkout, orders, refunds and delivery are not active.
 - Photo selection is local only; uploads, licensing, sales and payouts are not active.
