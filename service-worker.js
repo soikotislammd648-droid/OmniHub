@@ -1,4 +1,4 @@
-const CACHE_NAME = "omnihub-shell-v5";
+const CACHE_NAME = "omnihub-shell-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const APP_SHELL = [
   "./market.js",
   "./learning.js",
   "./learning-library.js",
+  "./learning-library-intro.svg",
   "./calls.js",
   "./travel.js",
   "./tasks.js",
