@@ -191,16 +191,16 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
 
-  $(".taskBtn").forEach((button) => {
+  $$(".taskBtn").forEach((button) => {
     button.addEventListener("click", () => {
       const category = button.dataset.task || "Online tasks";
       info(category, "Task examples are being prepared. Real paid tasks, rates, verification and withdrawals are not active yet. Do not pay anyone to access a task.");
     });
   });
 
-  $(".category").forEach((button) => {
+  $$(".category").forEach((button) => {
     button.addEventListener("click", () => {
-      $(".category").forEach((item) => item.classList.toggle("active", item === button));
+      $$(".category").forEach((item) => item.classList.toggle("active", item === button));
       const category = button.dataset.category;
       $$(".market-product").forEach((product) => {
         product.hidden = category !== "all" && product.dataset.category !== category;
