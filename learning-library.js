@@ -46,7 +46,7 @@
       else {status.textContent="এই ডিভাইসে OmniHub Reader চালু করা যাচ্ছে না।";return;}
       // Plain-text public-domain editions are rendered directly in OmniHub.
       // Other licensed/publisher pages are displayed in the in-app frame.
-      if(/\\.txt(?:\\?|$)/i.test(source)){
+      if(source.toLowerCase().split("?")[0].endsWith(".txt")){
         try{
           const response=await fetch(source,{headers:{Accept:"text/plain"}});
           if(!response.ok) throw new Error("বইয়ের লেখা পাওয়া যায়নি");
@@ -68,7 +68,7 @@
       const learningLink=e.target.closest("#learning-library a[href]");
       if(learningLink){
         const href=learningLink.getAttribute("href");
-        if(/^https?:\\/\\//i.test(href)){
+        if(href.startsWith("https://")||href.startsWith("http://")){
           e.preventDefault();
           openReader({book_title:learningLink.textContent.trim()||"Learning resource",source_url:href});
         }
