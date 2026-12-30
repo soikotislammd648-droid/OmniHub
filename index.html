@@ -24,6 +24,10 @@
     "description": "An all-in-one platform for social connection, travel discovery, learning, shopping and creative tools."
   }
   </script>
+  <meta name="theme-color" content="#17152f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/omnihub.svg">
+  <link rel="apple-touch-icon" href="icons/omnihub.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -121,5 +125,10 @@
 
   <div class="modal" id="modal"><div class="modal-box"><button class="close" id="closeModal">×</button><h2 id="modalTitle">Welcome to OmniHub</h2><p id="modalText">This is the frontend MVP. Authentication, real-time messaging, payments and calls require secure backend services.</p><input id="nameInput" placeholder="Your name"><button class="primary" id="modalAction">Continue</button></div></div>
   <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(console.error));
+    }
+  </script>
 </body>
 </html>
