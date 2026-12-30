@@ -191,7 +191,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
 
-  $$$(".taskBtn").forEach((button) => {
+  $(".taskBtn").forEach((button) => {
     button.addEventListener("click", () => {
       const category = button.dataset.task || "Online tasks";
       info(category, "Task examples are being prepared. Real paid tasks, rates, verification and withdrawals are not active yet. Do not pay anyone to access a task.");
