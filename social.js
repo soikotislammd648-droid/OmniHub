@@ -115,11 +115,11 @@
       if (error) { status("Could not start conversation: " + error.message); return; }
       // Add both participants. Without the creator's membership row, the
       // conversation is invisible to the creator and message RLS checks fail.
+      // The database trigger in supabase/schema.sql already adds the
+      // creator as the first member. Insert only the other participant here;
+      // inserting the creator again violates the conversation_members primary key.
       const { error: memberError } = await client.from("conversation_members")
-        .insert([
-          { conversation_id: conversation.id, user_id: activeUser.id },
-          { conversation_id: conversation.id, user_id: person.id }
-        ]);
+        .insert({ conversation_id: conversation.id, user_id: person.id });
       if (memberError) {
         // Avoid leaving an orphaned conversation if the membership insert fails.
         await client.from("conversations").delete().eq("id", conversation.id);
