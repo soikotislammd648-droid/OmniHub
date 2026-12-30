@@ -31,12 +31,16 @@
         status.textContent="এই বইটির পড়ার লিংক এখনো যোগ করা হয়নি।";
         return;
       }
-      // Open the publisher's free reader directly. Many publishers block iframe embedding.
-      const link=document.createElement("a");
-      link.href=book.source_url;
-      link.target="_blank";
-      link.rel="noopener noreferrer";
-      link.click();
+      const dialog=$("learningReader"), frame=$("learningReaderFrame"), title=$("learningReaderTitle"), fallback=$("learningReaderFallback");
+      if(dialog&&frame&&title&&fallback){
+        title.textContent=book.book_title||"বই পড়ুন";
+        frame.src=book.source_url;
+        fallback.href=book.source_url;
+        if(typeof dialog.showModal==="function") dialog.showModal();
+        else window.open(book.source_url,"_blank","noopener");
+      }else{
+        window.open(book.source_url,"_blank","noopener");
+      }
     }
     $("learningReaderClose")?.addEventListener("click",()=>$("learningReader").close());
     $("learningReader")?.addEventListener("close",()=>{const frame=$("learningReaderFrame");if(frame)frame.src="about:blank";});
@@ -85,6 +89,43 @@
         if(timeoutId) clearTimeout(timeoutId);
       }
     }
+    // Search OmniHub's own verified exam-paper catalogue (Supabase table).
+    const examResults=$("examPaperResults"), examCount=$("examPaperCount"), examStatus=$("examPaperStatus");
+    function examCard(p){
+      const meta=[p.country,p.education_level,p.exam_name,p.board,p.subject,p.exam_year].filter(Boolean).join(" · ");
+      return '<article class="card learning-resource"><span class="eyebrow">OMNIHUB QUESTION PAPER</span><h3>'+esc(p.title)+'</h3><p class="book-meta">'+esc(meta)+'</p><p>'+esc(p.description||"যাচাইকৃত পরীক্ষার প্রশ্নপত্র।")+'</p><div class="paper-actions"><button type="button" class="primary" data-paper-read="'+esc(p.id)+'">OmniHub-এ পড়ুন</button><a class="secondary" href="'+esc(p.source_url)+'" target="_blank" rel="noopener noreferrer">মূল উৎসে খুলুন ↗</a></div></article>';
+    }
+    async function searchExamPapers(){
+      const db=window.omnihubSupabase;
+      if(!db){examCount.textContent="ডেটাবেস সংযুক্ত নয়";examStatus.textContent="প্রশ্নপত্রের নিজস্ব সংগ্রহ চালু করতে Supabase-এ learning-library.sql migration চালাতে হবে।";examResults.innerHTML='<article class="card learning-resource"><p>প্রশ্নপত্রের ক্যাটালগ প্রস্তুত, কিন্তু ডেটাবেস এখনো সংযুক্ত নয়।</p></article>';return;}
+      examStatus.textContent="OmniHub-এর প্রশ্নপত্র খোঁজা হচ্ছে…";
+      examResults.innerHTML='<article class="card learning-resource"><p>খোঁজা হচ্ছে…</p></article>';
+      try{
+        let query=db.from("learning_exam_papers").select("id,country,education_level,exam_name,board,subject,exam_year,title,description,source_url,viewer_url").eq("is_published",true).order("exam_year",{ascending:false}).order("title");
+        const countryValue=$("paperCountry").value, levelValue=$("paperLevel").value, examValue=$("paperExam").value.trim(), boardValue=$("paperBoard").value.trim(), subjectValue=$("paperSubject").value.trim(), yearValue=$("paperYear").value.trim();
+        if(countryValue) query=query.eq("country",countryValue);
+        if(levelValue) query=query.eq("education_level",levelValue);
+        if(examValue) query=query.ilike("exam_name","%"+examValue+"%");
+        if(boardValue) query=query.ilike("board","%"+boardValue+"%");
+        if(subjectValue) query=query.ilike("subject","%"+subjectValue+"%");
+        if(yearValue) query=query.eq("exam_year",Number(yearValue));
+        const {data,error}=await query.limit(100);
+        if(error) throw error;
+        window.omniHubExamPapers=data||[];
+        examCount.textContent=window.omniHubExamPapers.length.toLocaleString()+"টি প্রশ্নপত্র";
+        examResults.innerHTML=window.omniHubExamPapers.length?window.omniHubExamPapers.map(examCard).join(""):'<article class="card learning-resource"><p>এই ফিল্টারে এখনো কোনো যাচাইকৃত প্রশ্নপত্র যোগ করা হয়নি।</p></article>';
+        examStatus.textContent="শুধু প্রকাশিত ও যাচাইকৃত প্রশ্নপত্র দেখানো হচ্ছে। নতুন প্রশ্নপত্র যোগ হলে এখানে পাওয়া যাবে।";
+      }catch(error){
+        examCount.textContent="তালিকা পাওয়া যায়নি";
+        examStatus.textContent="প্রশ্নপত্রের টেবিল এখনো তৈরি হয়নি অথবা সংযোগে সমস্যা হয়েছে। Supabase-এ supabase/learning-library.sql চালাতে হবে।";
+        examResults.innerHTML='<article class="card learning-resource"><p>প্রশ্নব্যাংক চালু করতে ডেটাবেস সেটআপ প্রয়োজন।</p></article>';
+      }
+    }
+    $("searchExamPapers")?.addEventListener("click",searchExamPapers);
+    $("resetExamPapers")?.addEventListener("click",()=>{["paperCountry","paperLevel","paperExam","paperBoard","paperSubject","paperYear"].forEach(id=>$(id).value="");searchExamPapers();});
+    examResults?.addEventListener("click",e=>{const btn=e.target.closest("[data-paper-read]");if(!btn)return;const paper=(window.omniHubExamPapers||[]).find(p=>String(p.id)===btn.dataset.paperRead);if(paper)openReader({book_title:paper.title,source_url:paper.viewer_url||paper.source_url});});
+    searchExamPapers();
+
     // Search the live Project Gutenberg public-domain catalogue (32 results per page).
     const openResults=$("openBookResults"), openCount=$("openBookCount"), openStatus=$("openBookStatus"), moreOpen=$("loadMoreOpenBooks");
     let openNext=null, openTotal=0, openLoaded=0, openRequest=0;
@@ -93,7 +134,7 @@
       const readUrl=formats["text/html"]||formats["text/html; charset=utf-8"]||formats["text/plain; charset=utf-8"]||formats["text/plain"]||formats["application/epub+zip"];
       const author=(book.authors||[]).map(a=>a.name).join(", ")||"লেখক উল্লেখ নেই";
       const topics=(book.subjects||[]).slice(0,2).join(" · ");
-      return '<article class="card learning-resource"><span class="eyebrow">PUBLIC DOMAIN · '+esc((book.languages||[]).join(", ").toUpperCase())+'</span><h3>'+esc(book.title)+'</h3><p>'+esc(author)+'</p><p class="book-meta">'+esc(topics||"উন্মুক্ত ডিজিটাল বই")+'</p><p class="book-meta">ডাউনলোড: '+Number(book.download_count||0).toLocaleString()+'</p>'+(readUrl?'<a class="primary" href="'+esc(readUrl)+'" target="_blank" rel="noopener noreferrer">বই পড়ুন বিনামূল্যে ↗</a>':'<span class="book-meta">অনলাইন পড়ার ফরম্যাট পাওয়া যায়নি</span>')+'</article>';
+      return '<article class="card learning-resource"><span class="eyebrow">PUBLIC DOMAIN · '+esc((book.languages||[]).join(", ").toUpperCase())+'</span><h3>'+esc(book.title)+'</h3><p>'+esc(author)+'</p><p class="book-meta">'+esc(topics||"উন্মুক্ত ডিজিটাল বই")+'</p><p class="book-meta">ডাউনলোড: '+Number(book.download_count||0).toLocaleString()+'</p>'+(readUrl?'<div class="paper-actions"><button type="button" class="primary" data-open-gutenberg="'+esc(readUrl)+'" data-book-title="'+esc(book.title)+'">OmniHub-এ পড়ুন</button><a class="secondary" href="'+esc(readUrl)+'" target="_blank" rel="noopener noreferrer">মূল উৎসে খুলুন ↗</a></div>':'<span class="book-meta">অনলাইন পড়ার ফরম্যাট পাওয়া যায়নি</span>')+'</article>';
     }
     async function loadOpenBooks(append=false){
       const request=++openRequest;
@@ -127,6 +168,7 @@
         if(!append) openResults.innerHTML='<article class="card learning-resource"><p>এই মুহূর্তে উন্মুক্ত বইয়ের সার্ভারে সংযোগ নেই।</p></article>';
       }
     }
+    openResults?.addEventListener("click",e=>{const btn=e.target.closest("[data-open-gutenberg]");if(!btn)return;openReader({book_title:btn.dataset.bookTitle,source_url:btn.dataset.openGutenberg});});
     $("searchOpenBooks")?.addEventListener("click",()=>loadOpenBooks(false));
     $("resetOpenBooks")?.addEventListener("click",()=>{$("openBookSearch").value="";$("openBookTopic").value="";$("openBookLanguage").value="";loadOpenBooks(false);});
     moreOpen?.addEventListener("click",()=>loadOpenBooks(true));
