@@ -152,6 +152,23 @@
           <div class="learning-results-head"><h3>বইয়ের তালিকা</h3><span id="learningResultCount">লোড হচ্ছে…</span></div>
           <div id="learningBookResults" class="learning-book-results" aria-live="polite"><article class="card learning-resource"><p>লাইব্রেরির বই লোড হচ্ছে…</p></article></div>
           <p id="learningLibraryStatus" class="notice" role="status">বইয়ের তালিকা প্রস্তুত করা হচ্ছে।</p>
+          <section class="learning-open-catalog card" id="wide-book-catalog">
+            <span class="eyebrow">GLOBAL BOOK DISCOVERY · NURSERY TO MASTER'S</span>
+            <h3>🌍 হাজার হাজার বই খুঁজুন — শিশু থেকে মাস্টার্স</h3>
+            <p>এই লাইভ অনুসন্ধান Open Library-এর বিশ্বব্যাপী ক্যাটালগ থেকে বইয়ের তথ্য আনে। ফলাফলের সংখ্যা সার্ভার-প্রদত্ত; প্রতিটি বই বিনামূল্যে পড়া যাবে এমন নিশ্চয়তা নেই। যেগুলো অনলাইনে পড়ার অনুমতি দেয়, সেগুলোর Read বোতাম দেখাবে।</p>
+            <div class="learning-filters">
+              <label for="wideBookSearch">বই, বিষয় বা লেখক</label>
+              <input id="wideBookSearch" type="search" placeholder="যেমন: children's science, algebra, biology">
+              <label for="wideBookLevel">শিক্ষার স্তর</label>
+              <select id="wideBookLevel"><option value="">সব স্তর</option><option>children</option><option>primary school</option><option>elementary school</option><option>middle school</option><option>high school</option><option>secondary education</option><option>college</option><option>university</option><option>undergraduate</option><option>master's degree</option></select>
+              <button class="primary" id="wideBookSearchBtn" type="button">হাজার হাজার বই খুঁজুন</button>
+              <button class="secondary" id="wideBookResetBtn" type="button">সব স্তরের বই</button>
+            </div>
+            <div class="learning-results-head"><h4>বিশ্বব্যাপী বইয়ের ফলাফল</h4><span id="wideBookCount">অনুসন্ধানের জন্য প্রস্তুত</span></div>
+            <div id="wideBookResults" class="learning-book-results" aria-live="polite"><article class="card learning-resource"><p>শ্রেণি বা বিষয় লিখে অনুসন্ধান করুন।</p></article></div>
+            <div style="display:flex;justify-content:center;margin-top:16px"><button class="primary" id="wideBookMoreBtn" type="button" hidden>আরও বই দেখুন</button></div>
+            <p id="wideBookStatus" class="notice" role="status">Open Library-এর ক্যাটালগে অনুসন্ধান করলে হাজার হাজার রেকর্ড পাওয়া যেতে পারে।</p>
+          </section>
         </div>
       </div>
       <section class="learning-bangladesh-services card" id="bangladesh-student-services">
