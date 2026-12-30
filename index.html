@@ -124,7 +124,10 @@
   <footer><strong>OmniHub</strong><span>Social • Travel • Earn • Shop • Learning • Creative</span><small>© 2026 OmniHub. MVP frontend.</small></footer>
 
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalTitle" aria-describedby="modalText"><div class="modal-box"><button class="close" id="closeModal" type="button" aria-label="Close dialog">×</button><h2 id="modalTitle">Welcome to OmniHub</h2><p id="modalText">This is the frontend MVP. Authentication, real-time messaging, payments and calls require secure backend services.</p><input id="nameInput" placeholder="Your name"><button class="primary" id="modalAction">Continue</button></div></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="app.js"></script>
+  <script src="auth.js"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(console.error));
