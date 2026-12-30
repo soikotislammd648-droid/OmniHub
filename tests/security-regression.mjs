@@ -40,3 +40,11 @@ assert.match(sql, /sum\(price\*quantity\)/i,
   "Order totals must be calculated from current database product prices.");
 assert.match(sql, /grant execute on function public\.create_order_request\(jsonb\) to authenticated/i,
   "Only authenticated users should be able to call the order function.");
+
+const photoUpload = photos.indexOf('.upload(path,file');
+const photoInsert = photos.indexOf('.from("photo_listings").insert', photoUpload);
+const photoSignedUrl = photos.indexOf('.createSignedUrl(path,3600)', photoUpload);
+assert.ok(photoUpload >= 0 && photoInsert > photoUpload,
+  "Photo listing metadata must be inserted after a successful private upload.");
+assert.ok(photoSignedUrl === -1 || photoSignedUrl > photoInsert,
+  "Signed photo URLs must not be requested before the listing row exists, because storage RLS checks listing ownership.");
