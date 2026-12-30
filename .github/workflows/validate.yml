@@ -24,6 +24,7 @@ jobs:
           node --check app.js
           node --check auth.js
           node --check social.js
+          node --check calls.js
           node --check market.js
           node --check learning.js
           node --check travel.js
