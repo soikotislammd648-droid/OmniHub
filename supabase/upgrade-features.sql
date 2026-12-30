@@ -113,11 +113,6 @@ drop policy if exists "Buyers create own order requests" on public.order_request
 -- validates live product IDs and calculates totals from database prices.
 revoke insert on public.order_requests from anon, authenticated;
 
-drop policy if exists "Buyers read own order requests" on public.order_requests;
-create policy "Buyers read own order requests" on public.order_requests for select to authenticated using(buyer_id=(select auth.uid()));
-drop policy if exists "Buyers create own order requests" on public.order_requests;
-create policy "Buyers create own order requests" on public.order_requests for insert to authenticated with check(buyer_id=(select auth.uid()));
-
 create table if not exists public.travel_reviews (
  id uuid primary key default gen_random_uuid(),
  user_id uuid not null references auth.users(id) on delete cascade,
