@@ -13,8 +13,9 @@ The OmniHub frontend already contains a Supabase project URL and browser publish
 5. Open **Authentication → URL Configuration**. Set the Site URL to `https://soikotislammd648-droid.github.io/OmniHub/` and add that exact URL to the allowed redirect URLs.
 6. Check **Authentication → Providers → Email**. Keep email confirmation enabled and configure a production SMTP provider before opening registration publicly. Supabase's default email service has restrictive sending limits.
 7. Configure CAPTCHA/rate limits, review Row Level Security policies and configure backups before production use.
-8. Test with two separate email addresses: sign up, receive and open the verification email, sign in, refresh to confirm the session persists, sign out, then test messaging and confirm one user cannot read another user's private conversations.
-9. If any test fails, record the exact on-screen error and fix the underlying setting or policy before launch.
+8. Open [supabase/upgrade-features.sql](supabase/upgrade-features.sql), copy the complete file into SQL Editor and run it after the base schema. This enables cloud learning progress, order requests, community travel reviews, task sample submissions and the photo portfolio storage bucket.
+9. Test with two separate email addresses: sign up, receive and open the verification email, sign in, refresh to confirm the session persists, sign out, then test messaging and confirm one user cannot read another user's private conversations.
+10. If any test fails, record the exact on-screen error and fix the underlying setting or policy before launch.
 
 ## Security
 
@@ -29,4 +30,4 @@ The account interface supports member, business and student sign-up roles, email
 
 The repository contains a direct-message interface backed by the conversations, conversation_members and messages tables. It is not production-verified until the schema is applied and two-account privacy tests pass.
 
-Audio/video calls, payment checkout, seller payouts, task earnings, photo uploads/sales, real travel reviews and admin moderation require additional backend services and security work. These features must not be advertised as live until implemented and tested.
+Audio/video calls, payment checkout, seller payouts, paid task sourcing, photo sales/payouts and admin moderation still require additional backend services and security work. Photo portfolio uploads and community travel reviews have frontend/database code, but remain unavailable until the feature upgrade SQL is applied and tested. These features must not be advertised as production-ready until implemented and tested.
