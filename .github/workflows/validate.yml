@@ -34,6 +34,7 @@ jobs:
           node --check service-worker.js
       - name: Run security regression checks
         run: node tests/security-regression.mjs
+          node tests/site-integrity.mjs
       - name: Validate manifest and required deployment files
         run: |
           node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest', 'utf8'))"
