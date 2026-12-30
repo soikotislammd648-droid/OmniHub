@@ -42,8 +42,9 @@ document.addEventListener("DOMContentLoaded", () => {
   modalAction?.addEventListener("click", () => {
     if (typeof pendingAction === "function") {
       const action = pendingAction;
-      pendingAction = null;
       action();
+      // Keep the action available when validation fails; openModal replaces it on success.
+      if (pendingAction === action) pendingAction = action;
     } else {
       hideModal();
     }
