@@ -20,7 +20,7 @@
   const count=root.querySelector("#photoMarketCount"),pageLabel=root.querySelector("#photoMarketPage");
   const prev=root.querySelector("#photoMarketPrev"),next=root.querySelector("#photoMarketNext");
   let query="",loading=false,provider="openverse",openversePage=1,openversePageCount=1;
-  let commonsContinue=null,commonsPage=0,history=[];
+  let commonsContinue=null,commonsPage=0,history=[],historyIndex=-1;
   const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function renderCard(x){
    const title=esc(x.title),creator=esc(x.creator||"নির্মাতার তথ্য দেখুন"),license=esc(x.license||"মূল উৎসে যাচাই করুন");
@@ -69,7 +69,7 @@
   async function search(reset=true){
    if(loading||!query)return;
    loading=true;
-   if(reset){history=[];provider="openverse";openversePage=1;openversePageCount=1;commonsContinue=null;commonsPage=0;}
+   if(reset){history=[];historyIndex=-1;provider="openverse";openversePage=1;openversePageCount=1;commonsContinue=null;commonsPage=0;}
    grid.replaceChildren();status.textContent="অনলাইন ছবির সংগ্রহ থেকে খোঁজা হচ্ছে…";prev.disabled=next.disabled=true;
    try{
     let result,entry;
@@ -91,7 +91,7 @@
      status.textContent="এই ক্যাটাগরিতে আপাতত আর ছবি পাওয়া যায়নি। অন্য ক্যাটাগরি বা সার্চ শব্দ চেষ্টা করুন।";
      count.textContent="০টি ছবি";pageLabel.textContent="আরও ফলাফল নেই";return;
     }
-    history.push(entry);showPage(entry,history.length-1);
+    history=history.slice(0,historyIndex+1);history.push(entry);historyIndex=history.length-1;showPage(entry,historyIndex);
    }catch(e){
     status.textContent="ছবি লোড হয়নি: "+(e.message||"ইন্টারনেট সংযোগ পরীক্ষা করুন");
     count.textContent="লোড হয়নি";
@@ -102,9 +102,10 @@
    query=b.dataset.photoQuery==="all"?"nature":b.dataset.photoQuery;
    input.value=query;search(true);
   }));
-  prev.addEventListener("click",()=>{if(loading||history.length<2)return;history.pop();showPage(history[history.length-1],history.length-1);});
+  prev.addEventListener("click",()=>{if(loading||historyIndex<=0)return;historyIndex--;showPage(history[historyIndex],historyIndex);});
   next.addEventListener("click",()=>{
    if(loading||next.disabled)return;
+   if(historyIndex<history.length-1){historyIndex++;showPage(history[historyIndex],historyIndex);return;}
    if(provider==="openverse"&&openversePage<openversePageCount){openversePage++;search(false);}
    else{provider="commons";search(false);}
   });
