@@ -143,7 +143,7 @@
       const email = authPanel.querySelector("#omniEmail").value.trim();
       const password = authPanel.querySelector("#omniPassword").value;
       const displayName = authPanel.querySelector("#omniDisplayName").value.trim();
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return setStatus("Please enter a valid email address.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setStatus("Please enter a valid email address.");
       if (password.length < 8) return setStatus("Password must contain at least 8 characters.");
       if (mode === "signup" && !displayName) return setStatus("Please enter your name.");
       setStatus("Connecting to OmniHub account service…");
