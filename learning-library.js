@@ -40,33 +40,77 @@
     }
     $("learningReaderClose")?.addEventListener("click",()=>$("learningReader").close());
     $("learningReader")?.addEventListener("close",()=>{const frame=$("learningReaderFrame");if(frame)frame.src="about:blank";});
-    async function load(){
-      if(!client){
-        status.textContent="বিনামূল্যের উন্মুক্ত বই প্রস্তুত। পড়তে সাইন-ইন লাগবে না; আরও বই যোগ করা হচ্ছে।";
-        renderDirectory(books);
-        setStat("libraryBookCount",books.length);setStat("libraryCountryCount",new Set(books.map(b=>b.country)).size);
-        setStat("libraryStudentCount",0);setStat("librarySubjectCount",new Set(books.map(b=>b.subject)).size);
-        renderBooks();return;
-      }
-      status.textContent="বিনামূল্যের বই দেখানো হচ্ছে; OmniHub-এর অতিরিক্ত বই খোঁজা হচ্ছে…";
-      const [bookRes,statsRes]=await Promise.all([
-        client.from("learning_books").select("id,country,education_level,subject,book_title,description,language,publisher,source_url,chapter_count").eq("is_published",true).order("country").order("education_level").order("subject").order("book_title"),
-        client.rpc("learning_library_stats")
-      ]);
-      if(bookRes.error){
-        status.textContent="ডেটাবেস এখনো সেটআপ হয়নি। তবে নিচের বিনামূল্যের উন্মুক্ত বইগুলো এখনই পড়া যাবে।";
-      } else {
-        const dbBooks=(bookRes.data||[]).filter(b=>b.source_url);
-        books=[...starterBooks,...dbBooks];
-        status.textContent="বিনামূল্যের বই সবার জন্য উন্মুক্ত। আরও প্রকাশিত বই ডেটাবেস থেকে যুক্ত হয়েছে।";
-      }
+    // Render the free catalogue immediately; remote database data is optional.
+    function renderStarterCatalogue(){
+      books=starterBooks;
       renderDirectory(books);
-      const stats=Array.isArray(statsRes.data)?statsRes.data[0]:statsRes.data;
       setStat("libraryBookCount",books.length);
       setStat("libraryCountryCount",new Set(books.map(b=>b.country)).size);
-      setStat("libraryStudentCount",stats?.student_count??0);
+      setStat("libraryStudentCount",0);
       setStat("librarySubjectCount",new Set(books.map(b=>b.subject)).size);
       renderBooks();
+    }
+    async function load(){
+      renderStarterCatalogue();
+      if(!client){
+        status.textContent="বিনামূল্যের উন্মুক্ত বই প্রস্তুত। পড়তে সাইন-ইন লাগবে না।";
+        return;
+      }
+      status.textContent="বিনামূল্যের বই দেখানো হচ্ছে; অতিরিক্ত বই খোঁজা হচ্ছে…";
+      let timeoutId;
+      try {
+        const remote=Promise.all([
+          client.from("learning_books").select("id,country,education_level,subject,book_title,description,language,publisher,source_url,chapter_count").eq("is_published",true).order("country").order("education_level").order("subject").order("book_title"),
+          client.rpc("learning_library_stats")
+        ]);
+        const timeout=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error("ডেটাবেস সংযোগে সময় বেশি লাগছে")),8000);});
+        const [bookRes,statsRes]=await Promise.race([remote,timeout]);
+        if(bookRes.error) throw bookRes.error;
+        const dbBooks=(bookRes.data||[]).filter(b=>b.source_url);
+        books=[...starterBooks,...dbBooks];
+        const stats=Array.isArray(statsRes.data)?statsRes.data[0]:statsRes.data;
+        renderDirectory(books);
+        setStat("libraryBookCount",books.length);
+        setStat("libraryCountryCount",new Set(books.map(b=>b.country)).size);
+        setStat("libraryStudentCount",stats?.student_count??0);
+        setStat("librarySubjectCount",new Set(books.map(b=>b.subject)).size);
+        renderBooks();
+        status.textContent="বিনামূল্যের বই সবার জন্য উন্মুক্ত। প্রকাশিত অতিরিক্ত বইও যুক্ত হয়েছে।";
+      } catch(err) {
+        renderStarterCatalogue();
+        status.textContent="ডেটাবেসে সংযোগ হয়নি বা সেটআপ বাকি। তবে নিচের উন্মুক্ত বইগুলো এখনই পড়া যাবে; তালিকা আটকে থাকবে না.";
+      } finally {
+        if(timeoutId) clearTimeout(timeoutId);
+      }
+    }
+    const voiceButton=$("learningVoiceBtn");
+    const voiceStatus=$("learningVoiceStatus");
+    if(voiceButton){
+      voiceButton.addEventListener("click",()=>{
+        if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
+          voiceStatus.textContent="এই ব্রাউজারে ভয়েস সুবিধা নেই। Chrome দিয়ে চেষ্টা করুন।";
+          return;
+        }
+        if(window.speechSynthesis.speaking){
+          window.speechSynthesis.cancel();
+          voiceButton.textContent="▶ পরিচিতি শুনুন";
+          voiceStatus.textContent="ভয়েস বন্ধ করা হয়েছে";
+          return;
+        }
+        const narration="ওমনি হাব লার্নিং লাইব্রেরিতে আপনাকে স্বাগতম। এখানে নার্সারি থেকে মাস্টার্স পর্যন্ত শেখার সুযোগ তৈরি করা হচ্ছে। বাংলা, ইংরেজি, গণিত, বিজ্ঞান, তথ্যপ্রযুক্তি এবং আরও অনেক বিষয়ের বই ও পাঠ থাকবে। দেশ, শ্রেণি এবং বিষয় বেছে নিয়ে বিনামূল্যের উন্মুক্ত বই পড়ুন। মোবাইল থেকেই শিখুন, নিজের গতিতে এগিয়ে যান। আপনার শেখার সঙ্গী, ওমনি হাব।";
+        const utterance=new SpeechSynthesisUtterance(narration);
+        utterance.lang="bn-BD";
+        utterance.rate=0.92;
+        utterance.pitch=1;
+        const voices=window.speechSynthesis.getVoices();
+        const bengaliVoice=voices.find(v=>/^bn([-_]|$)/i.test(v.lang));
+        if(bengaliVoice) utterance.voice=bengaliVoice;
+        utterance.onstart=()=>{voiceButton.textContent="■ ভয়েস বন্ধ করুন";voiceStatus.textContent=bengaliVoice?"বাংলা ভয়েস চলছে":"ডিভাইসের উপলভ্য ভয়েসে চলছে";};
+        utterance.onend=()=>{voiceButton.textContent="▶ আবার শুনুন";voiceStatus.textContent="পরিচিতি শেষ";};
+        utterance.onerror=()=>{voiceButton.textContent="▶ আবার শুনুন";voiceStatus.textContent="ভয়েস চালানো যায়নি। ডিভাইসের Text-to-speech সেটিংস দেখুন।";};
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+      });
     }
     $("findLearningBooks")?.addEventListener("click",renderBooks);
     $("resetLearningFilters")?.addEventListener("click",()=>{country.value="";level.value="";subject.value="";search.value="";renderBooks();});
