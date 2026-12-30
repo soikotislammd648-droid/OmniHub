@@ -22,7 +22,7 @@ OmniHub is an all-in-one web platform MVP combining social connection, travel di
 
 ## Production status — important
 
-The latest frontend code is deployed on GitHub Pages. As of 30 December 2026, GitHub Actions JavaScript/security validation and Pages deployment both succeeded for commit `a8220e37e5c3903235e8e41d87747b442f83d72e`. These automated checks do not verify live Supabase account creation, database migrations, payment processing or real-user workflows.
+The latest frontend code is deployed on GitHub Pages. As of 30 December 2026, GitHub Actions JavaScript/security validation and Pages deployment both succeeded for commit `b419e8567891e27688c0ccda87556628930f4ae2`. These automated checks do not verify live Supabase account creation, database migrations, payment processing or real-user workflows.
 
 **Real account creation has not yet been verified end-to-end.** The repository contains a Supabase project URL and browser publishable key, but the owner-controlled Supabase database schema, authentication redirect settings, email delivery and real-user tests have not been confirmed. Apply [supabase/schema.sql](supabase/schema.sql) and then [supabase/upgrade-features.sql](supabase/upgrade-features.sql) using the Supabase SQL Editor, then follow [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
 
