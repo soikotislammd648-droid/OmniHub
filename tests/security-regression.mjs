@@ -8,11 +8,11 @@ const photos = read("photos.js");
 const auth = read("auth.js");
 const cart = read("cart.js");
 
-assert.match(sql, /values\s*\('omnihub-photos','omnihub-photos',false,/i,
+assert.match(sql, /values\\s*\\(\\s*'omnihub-photos'\\s*,\\s*'omnihub-photos'\\s*,\\s*false\\s*,/i,
   "Photo originals must be stored in a private bucket.");
 assert.match(sql, /Users read own or approved OmniHub photos/i,
   "Storage reads must be limited to owners and approved listings.");
-assert.match(sql, /listing\.status='approved' or listing\.user_id=\(select auth\.uid\(\)\)/i,
+assert.match(sql, /listing\\.status\\s*=\\s*'approved' or listing\\.user_id\\s*=\\s*\\(select auth\\.uid\\(\\)\\)/i,
   "Pending photo files must not be readable by other users.");
 assert.match(photos, /createSignedUrl\(path,3600\)/,
   "Photo previews must use temporary signed URLs.");
