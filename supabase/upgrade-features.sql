@@ -32,9 +32,9 @@ alter table public.order_requests enable row level security;
 create or replace function public.create_order_request(p_items jsonb)
 returns table(id uuid,status text,total numeric,currency text)
 language plpgsql
-security invoker
-set search_path = public
-as $
+security definer
+set search_path = ''
+as $$
 declare
   v_count integer;
   v_currency_count integer;
@@ -46,14 +46,73 @@ begin
   if auth.uid() is null then
     raise exception 'Sign in before submitting an order request.';
   end if;
-  if jsonb_typeof(p_items) <> 'array'
-     or jsonb_array_length(p_items) < 1
-     or jsonb_array_length(p_items) > 50 then
+  if p_items is null or jsonb_typeof(p_items) <> 'array' then
+    raise exception 'Cart must be a JSON array.';
+  end if;
+  if jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 50 then
     raise exception 'Cart must contain between 1 and 50 products.';
   end if;
   if exists (
-    select 1 from jsonb_array_elements(p_items) e
-    where coalesce(e->>'product_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+    select 1
+    from jsonb_array_elements(p_items) as e
+    where jsonb_typeof(e) <> 'object'
+       or coalesce(e->>'product_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+       or coalesce(e->>'quantity','') !~ '^[1-9][0-9]*$'
+  ) then
+    raise exception 'Each cart item needs a valid product ID and quantity from 1 to 50.';
+  end if;
+  if exists (
+    select 1 from jsonb_array_elements(p_items) as e
+    where (e->>'quantity')::numeric > 50
+  ) then
+    raise exception 'Each cart item quantity must be 50 or less.';
+  end if;
+
+  with requested as (
+    select (e->>'product_id')::uuid as product_id,
+           (e->>'quantity')::integer as quantity
+    from jsonb_array_elements(p_items) as e
+  ),
+  priced as (
+    select p.id,p.title,p.price,p.currency,r.quantity
+    from requested r
+    join public.products p on p.id=r.product_id
+    where p.is_active=true
+  )
+  select count(*),count(distinct currency),
+         coalesce(sum(price*quantity),0),
+         min(currency),
+         coalesce(jsonb_agg(jsonb_build_object(
+           'product_id',id,'title',title,'unit_price',price,
+           'currency',currency,'quantity',quantity
+         )),'[]'::jsonb)
+    into v_count,v_currency_count,v_total,v_currency,v_items
+  from priced;
+
+  if v_count <> jsonb_array_length(p_items) then
+    raise exception 'One or more products are unavailable. Refresh the marketplace and try again.';
+  end if;
+  if v_currency_count <> 1 then
+    raise exception 'All products in one order must use the same currency.';
+  end if;
+
+  insert into public.order_requests(buyer_id,items,total,currency)
+  values(auth.uid(),v_items,v_total,v_currency)
+  returning public.order_requests.id into v_order_id;
+
+  return query select v_order_id,'pending'::text,v_total,v_currency;
+end;
+$$;
+
+revoke all on function public.create_order_request(jsonb) from public, anon;
+grant execute on function public.create_order_request(jsonb) to authenticated;
+drop policy if exists "Buyers read own order requests" on public.order_requests;
+create policy "Buyers read own order requests" on public.order_requests for select to authenticated using(buyer_id=(select auth.uid()));
+drop policy if exists "Buyers create own order requests" on public.order_requests;
+-- Order requests must be created only through create_order_request(), which
+-- validates live product IDs and calculates totals from database prices.
+revoke insert on public.order_requests from anon, authenticated;
+
 drop policy if exists "Buyers read own order requests" on public.order_requests;
 create policy "Buyers read own order requests" on public.order_requests for select to authenticated using(buyer_id=(select auth.uid()));
 drop policy if exists "Buyers create own order requests" on public.order_requests;
