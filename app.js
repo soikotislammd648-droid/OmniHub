@@ -171,7 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  $(".lesson").forEach((button) => {
+  $$(".lesson").forEach((button) => {
     button.addEventListener("click", () => {
       const card = button.closest(".card");
       const course = card?.querySelector("h3")?.textContent || "Mathematics";
