@@ -1,0 +1,15 @@
+{
+  "appId": "com.omnihub.app",
+  "appName": "OmniHub",
+  "webDir": "www",
+  "server": {
+    "url": "https://soikotislammd648-droid.github.io/OmniHub/",
+    "cleartext": false,
+    "allowNavigation": [
+      "soikotislammd648-droid.github.io"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
