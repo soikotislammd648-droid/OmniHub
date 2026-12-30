@@ -21,6 +21,9 @@ This repository now includes a starter database schema at `supabase/schema.sql`.
 The SQL creates a secure starting data model, but it does not itself create a finished application interface. OmniHub's current frontend is not yet connected to Supabase. Real-time chat UI, image/file uploads, payment checkout, WebRTC calls, moderation and admin operations still need implementation and testing. Payments must be handled by a payment provider's server-side integration; secret keys must never be placed in this static site.
 
 ## Security notes
+- Conversation membership checks use restricted security-definer helper functions to avoid recursive row-level-security policies.
+- Profile users can update only their display name and avatar URL; the role column is not client-editable, so a user cannot promote their own account to admin.
+- The schema is a starter for a new project. Review and test every policy with separate member, business, teacher and student accounts before real user data is stored.
 - Do not disable Row Level Security.
 - Do not put the service_role key or database password in browser JavaScript.
 - The initial schema is a foundation, not a completed production security audit.
