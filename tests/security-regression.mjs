@@ -73,7 +73,7 @@ assert.match(calls, /getUserMedia\\(/,
   "Audio/video calls must request real microphone or camera media.");
 assert.match(calls, /new RTCPeerConnection\\(/,
   "Calls must establish a real WebRTC peer connection.");
-assert.match(calls, /table: "call_signals"/,
+assert.ok(calls.includes('table: "call_signals"'),
   "Calls must subscribe to authenticated signaling events.");
 assert.match(calls, /sendSignal\\("offer"/,
   "Call initiation must send a WebRTC offer to the recipient.");
@@ -81,9 +81,9 @@ assert.match(calls, /sendSignal\\("answer"/,
   "Call acceptance must return a WebRTC answer.");
 assert.match(sql, /create table if not exists public\\.call_signals/i,
   "The database migration must create the private call signaling table.");
-assert.match(sql, /Call participants read their signals/i,
+assert.ok(sql.includes("Call participants read their signals"),
   "Only call participants may read signaling messages.");
-assert.match(sql, /Signed-in users send call signals/i,
+assert.ok(sql.includes("Signed-in users send call signals"),
   "Only authenticated callers may create signaling messages.");
 assert.match(indexHtml(), /calls\\.js/,
   "The published page must load the real call module.");
