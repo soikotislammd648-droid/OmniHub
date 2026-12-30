@@ -116,27 +116,41 @@
     </section>
 
     <section class="section learning-library" id="learning-library">
-      <div class="section-head"><div><span class="eyebrow">ASIA-WIDE BOOK LIBRARY</span><h2>Books & curriculum</h2><p class="section-intro">Choose a country, education level and subject to find official textbooks and openly licensed study books.</p></div></div>
-      <div class="learning-filters card">
-        <label for="learningCountry">Country</label>
-        <select id="learningCountry">
-          <option value="Bangladesh" selected>Bangladesh — priority</option><option>Malaysia</option><option>India</option><option>Pakistan</option><option>Nepal</option><option>Sri Lanka</option><option>Bhutan</option><option>Maldives</option><option>Afghanistan</option><option>China</option><option>Japan</option><option>South Korea</option><option>North Korea</option><option>Indonesia</option><option>Thailand</option><option>Vietnam</option><option>Philippines</option><option>Singapore</option><option>Myanmar</option><option>Cambodia</option><option>Laos</option><option>Brunei</option><option>Mongolia</option><option>Timor-Leste</option><option>Other Asian country</option>
-        </select>
-        <label for="learningLevel">Education level</label>
-        <select id="learningLevel">
-          <option value="Nursery–KG">Nursery – Kindergarten</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option><option>Diploma</option><option>Bachelor's Degree</option><option>Master's Degree</option>
-        </select>
-        <label for="learningSubject">Subject</label>
-        <select id="learningSubject">
-          <option>All subjects</option><option>Bangla / Native language</option><option>English</option><option>Mathematics</option><option>Science</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>ICT / Computer Science</option><option>Programming</option><option>History</option><option>Geography</option><option>Social Studies</option><option>Economics</option><option>Accounting</option><option>Business Studies</option><option>Arts</option><option>Religion & Ethics</option><option>Other</option>
-        </select>
-        <button class="primary" id="findLearningBooks" type="button">Find books & resources</button>
+      <div class="section-head"><div><span class="eyebrow">OMNIHUB LEARNING</span><h2>Books Library & Learning Portal</h2><p class="section-intro">এক জায়গায় দেশ, শ্রেণি, বিষয়, বই, অধ্যায় ও শিক্ষার্থীর শেখার অগ্রগতি। বাংলাদেশের NCTB আগে; পাশাপাশি এশিয়ার অন্যান্য দেশের পাঠ্যক্রম।</p></div></div>
+      <div class="learning-dashboard-stats" aria-live="polite">
+        <article class="learning-stat card"><span>📚</span><strong id="libraryBookCount">—</strong><small>প্রকাশিত বই</small></article>
+        <article class="learning-stat card"><span>🌏</span><strong id="libraryCountryCount">—</strong><small>বই থাকা দেশ</small></article>
+        <article class="learning-stat card"><span>👩‍🎓</span><strong id="libraryStudentCount">—</strong><small>নিবন্ধিত শিক্ষার্থী</small></article>
+        <article class="learning-stat card"><span>📖</span><strong id="librarySubjectCount">—</strong><small>বই থাকা বিষয়</small></article>
       </div>
-      <div id="learningBookResults" class="learning-book-results" aria-live="polite">
-        <article class="card learning-resource"><span class="eyebrow">BANGLADESH · OFFICIAL SOURCE</span><h3>NCTB textbooks</h3><p>National Curriculum and Textbook Board — official textbook and curriculum information. Select your class and subject on the NCTB website.</p><a class="primary" href="https://www.nctb.gov.bd/" target="_blank" rel="noopener">Visit NCTB website ↗</a></article>
-        <article class="card learning-resource"><span class="eyebrow">OPEN TEXTBOOKS</span><h3>OpenStax library</h3><p>Free, openly licensed textbooks for selected science, mathematics, business and college subjects.</p><a class="secondary" href="https://openstax.org/subjects" target="_blank" rel="noopener">Browse free textbooks ↗</a></article>
+      <div class="learning-library-layout">
+        <aside class="learning-sidebar card">
+          <h3>বিষয়ভিত্তিক বিভাগ</h3>
+          <p>প্রতিটি বিষয়ের পাশে OmniHub-এ থাকা বইয়ের সংখ্যা দেখানো হবে।</p>
+          <div id="learningSubjectDirectory" class="learning-subject-directory"></div>
+        </aside>
+        <div class="learning-main">
+          <div class="learning-filters card">
+            <label for="learningCountry">দেশ</label>
+            <select id="learningCountry">
+              <option value="">সব এশীয় দেশ</option><option value="Bangladesh" selected>বাংলাদেশ · অগ্রাধিকার</option><option>Malaysia</option><option>India</option><option>Pakistan</option><option>Nepal</option><option>Sri Lanka</option><option>Bhutan</option><option>Maldives</option><option>Afghanistan</option><option>China</option><option>Japan</option><option>South Korea</option><option>North Korea</option><option>Indonesia</option><option>Thailand</option><option>Vietnam</option><option>Philippines</option><option>Singapore</option><option>Myanmar</option><option>Cambodia</option><option>Laos</option><option>Brunei</option><option>Mongolia</option><option>Timor-Leste</option>
+            </select>
+            <label for="learningLevel">শ্রেণি / শিক্ষার স্তর</label>
+            <select id="learningLevel"><option value="">সব স্তর</option><option>Nursery–KG</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option><option>Diploma</option><option>Bachelor's Degree</option><option>Master's Degree</option></select>
+            <label for="learningSubject">বিষয়</label>
+            <select id="learningSubject"><option value="">সব বিষয়</option><option>Bangla</option><option>English</option><option>Mathematics</option><option>Science</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>ICT</option><option>Computer Science</option><option>Programming</option><option>History</option><option>Geography</option><option>Social Studies</option><option>Economics</option><option>Accounting</option><option>Business Studies</option><option>Arts</option><option>Religion & Ethics</option></select>
+            <label for="learningBookSearch">বই / অধ্যায়ের নাম</label>
+            <input id="learningBookSearch" type="search" placeholder="যেমন: বাংলা, বীজগণিত, Chapter 1">
+            <button class="primary" id="findLearningBooks" type="button">বই খুঁজুন</button>
+            <button class="secondary" id="resetLearningFilters" type="button">ফিল্টার মুছুন</button>
+          </div>
+          <div class="learning-results-head"><h3>বইয়ের তালিকা</h3><span id="learningResultCount">লোড হচ্ছে…</span></div>
+          <div id="learningBookResults" class="learning-book-results" aria-live="polite"><article class="card learning-resource"><p>লাইব্রেরির বই লোড হচ্ছে…</p></article></div>
+          <p id="learningLibraryStatus" class="notice" role="status">বইয়ের তালিকা প্রস্তুত করা হচ্ছে।</p>
+        </div>
       </div>
-      <p class="notice">Book availability varies by country, grade and year. OmniHub links to official or openly licensed sources; it does not claim that every Asian textbook has already been uploaded. Copyrighted books will only be hosted with permission.</p>
+      <div class="learning-official card"><div><span class="eyebrow">BANGLADESH · OFFICIAL TEXTBOOK SOURCE</span><h3>NCTB পাঠ্যবই</h3><p>বাংলাদেশের জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ডের বইয়ের তথ্য যাচাই করে OmniHub লাইব্রেরিতে যুক্ত করা হবে।</p></div><a class="secondary" href="https://www.nctb.gov.bd/" target="_blank" rel="noopener">NCTB ওয়েবসাইট ↗</a></div>
+      <p class="notice">বইয়ের সংখ্যা ও শিক্ষার্থীর সংখ্যা ডেটাবেস থেকে দেখানো হবে। অনুমতি ছাড়া কপিরাইটযুক্ত বই কপি করে রাখা হবে না; সরকারি ও উন্মুক্ত লাইসেন্সের বই বা অনুমোদিত লিংক ব্যবহার করা হবে।</p>
     </section>
 
     <section class="section" id="draw">
