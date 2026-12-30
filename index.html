@@ -11,8 +11,7 @@
   <header class="topbar">
     <a class="brand" href="#home"><span class="logo">O</span> OmniHub</a>
     <nav>
-      <a href="#home">Home</a><a href="#social">Social</a><a href="#shop">Shop</a>
-      <a href="#learn">Learn</a><a href="#draw">Draw</a>
+      <a href="#home">Home</a><a href="#social">Social</a><a href="#travel">Travel</a><a href="#earn">Earn</a><a href="#market">Shop</a><a href="#learn">Learn</a><a href="#draw">Draw</a>
     </nav>
     <button class="primary" id="loginBtn">Sign in</button>
   </header>
@@ -46,6 +45,44 @@
       </div>
     </section>
 
+ 
+    <section class="section" id="travel">
+      <div class="section-head"><div><span class="eyebrow">EXPLORE THE WORLD</span><h2>Popular destinations</h2><p class="section-intro">Discover iconic places, view travel photos and explore visitor tips.</p></div><a class="secondary" href="https://www.google.com/maps" target="_blank" rel="noopener">Open Google Maps ↗</a></div>
+      <div class="grid three destination-grid">
+        <article class="card destination"><img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&q=80" alt="Eiffel Tower in Paris"><div class="destination-body"><span class="eyebrow">FRANCE</span><h3>Paris · Eiffel Tower</h3><p>Landmark views, museums and riverside walks.</p><div class="rating">★ 4.8 <span>Travel inspiration rating</span></div><a href="https://www.google.com/maps/search/?api=1&query=Eiffel+Tower+Paris" target="_blank" rel="noopener">View location ↗</a></div></article>
+        <article class="card destination"><img src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=900&q=80" alt="Santorini white buildings"><div class="destination-body"><span class="eyebrow">GREECE</span><h3>Santorini</h3><p>White villages, blue domes and sunset views.</p><div class="rating">★ 4.7 <span>Travel inspiration rating</span></div><a href="https://www.google.com/maps/search/?api=1&query=Santorini+Greece" target="_blank" rel="noopener">View location ↗</a></div></article>
+        <article class="card destination"><img src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=900&q=80" alt="Cinque Terre coastal village"><div class="destination-body"><span class="eyebrow">ITALY</span><h3>Cinque Terre</h3><p>Colorful seaside villages and coastal trails.</p><div class="rating">★ 4.7 <span>Travel inspiration rating</span></div><a href="https://www.google.com/maps/search/?api=1&query=Cinque+Terre+Italy" target="_blank" rel="noopener">View location ↗</a></div></article>
+        <article class="card destination"><img src="https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=900&q=80" alt="Taj Mahal"><div class="destination-body"><span class="eyebrow">INDIA</span><h3>Taj Mahal · Agra</h3><p>Historic architecture and gardens.</p><div class="rating">★ 4.8 <span>Travel inspiration rating</span></div><a href="https://www.google.com/maps/search/?api=1&query=Taj+Mahal+Agra" target="_blank" rel="noopener">View location ↗</a></div></article>
+        <article class="card destination"><img src="https://images.unsplash.com/photo-1530789253388-582c481c54b0?auto=format&fit=crop&w=900&q=80" alt="Bali tropical coast"><div class="destination-body"><span class="eyebrow">INDONESIA</span><h3>Bali</h3><p>Temples, beaches, rice terraces and culture.</p><div class="rating">★ 4.6 <span>Travel inspiration rating</span></div><a href="https://www.google.com/maps/search/?api=1&query=Bali+Indonesia" target="_blank" rel="noopener">View location ↗</a></div></article>
+        <article class="card destination"><img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=900&q=80" alt="Dubai skyline"><div class="destination-body"><span class="eyebrow">UNITED ARAB EMIRATES</span><h3>Dubai</h3><p>Modern skyline, desert trips and attractions.</p><div class="rating">★ 4.6 <span>Travel inspiration rating</span></div><a href="https://www.google.com/maps/search/?api=1&query=Dubai+UAE" target="_blank" rel="noopener">View location ↗</a></div></article>
+      </div>
+      <p class="notice">Ratings shown here are illustrative placeholders, not verified visitor reviews. Community reviews will appear after accounts and moderation are connected.</p>
+    </section>
+
+    <section class="section earning-section" id="earn">
+      <div class="section-head"><div><span class="eyebrow">CREATOR ECONOMY</span><h2>Earn with small tasks</h2><p class="section-intro">Find simple online tasks and build a portfolio of your work.</p></div></div>
+      <div class="grid three">
+        <article class="card"><div class="icon">📝</div><h3>Short writing tasks</h3><p>Write short descriptions, proofread text or translate simple phrases.</p><button class="secondary taskBtn" data-task="Writing and translation">Explore tasks</button></article>
+        <article class="card"><div class="icon">🔎</div><h3>Research & feedback</h3><p>Review public information, test website usability and share clear feedback.</p><button class="secondary taskBtn" data-task="Research and feedback">Explore tasks</button></article>
+        <article class="card"><div class="icon">🏷️</div><h3>Image tagging</h3><p>Label image contents and organize digital information.</p><button class="secondary taskBtn" data-task="Image tagging">Explore tasks</button></article>
+      </div>
+      <div class="card photo-upload-card"><div><span class="eyebrow">SELL YOUR PHOTOS</span><h3>Turn your photography into a portfolio</h3><p>Prepare original photos, add titles and describe where they were taken. Photo sales and payouts need a verified seller account and payment provider.</p></div><div class="upload-actions"><label class="secondary upload-label" for="photoInput">Choose photos</label><input id="photoInput" type="file" accept="image/*" multiple><span id="photoStatus" class="upload-status">No photos selected</span><button class="primary" id="photoSubmit">Prepare photo listing</button></div><div id="photoPreview" class="photo-preview"></div></div>
+      <p class="notice">Important: OmniHub does not offer guaranteed earnings yet. Task availability, rates, identity checks and withdrawals must be verified before any real work or payment. Never pay a fee to unlock a task.</p>
+    </section>
+
+    <section class="section" id="market">
+      <div class="section-head"><div><span class="eyebrow">MARKETPLACE</span><h2>Shop by category</h2><p class="section-intro">Browse sample products. Live sellers, checkout and delivery are not connected yet.</p></div></div>
+      <div class="category-row"><button class="category active" data-category="all">All</button><button class="category" data-category="tech">Electronics</button><button class="category" data-category="fashion">Fashion</button><button class="category" data-category="home">Home</button><button class="category" data-category="books">Books & learning</button></div>
+      <div class="grid three" id="marketProducts">
+        <article class="card market-product" data-category="tech"><div class="product-img">🎧</div><span class="eyebrow">ELECTRONICS</span><h3>Wireless headphones</h3><p>Sample marketplace listing</p><strong>$39.00</strong><button class="primary addcart">Add to cart</button></article>
+        <article class="card market-product" data-category="fashion"><div class="product-img">👟</div><span class="eyebrow">FASHION</span><h3>Everyday sneakers</h3><p>Sample marketplace listing</p><strong>$49.00</strong><button class="primary addcart">Add to cart</button></article>
+        <article class="card market-product" data-category="home"><div class="product-img">🪴</div><span class="eyebrow">HOME</span><h3>Home décor set</h3><p>Sample marketplace listing</p><strong>$25.00</strong><button class="primary addcart">Add to cart</button></article>
+        <article class="card market-product" data-category="books"><div class="product-img">📚</div><span class="eyebrow">BOOKS & LEARNING</span><h3>Study starter pack</h3><p>Sample marketplace listing</p><strong>$12.00</strong><button class="primary addcart">Add to cart</button></article>
+        <article class="card market-product" data-category="tech"><div class="product-img">⌚</div><span class="eyebrow">ELECTRONICS</span><h3>Smart watch</h3><p>Sample marketplace listing</p><strong>$59.00</strong><button class="primary addcart">Add to cart</button></article>
+        <article class="card market-product" data-category="home"><div class="product-img">☕</div><span class="eyebrow">HOME</span><h3>Ceramic mug set</h3><p>Sample marketplace listing</p><strong>$18.00</strong><button class="primary addcart">Add to cart</button></article>
+      </div>
+    </section>
+
     <section class="section" id="learn">
       <div class="section-head"><div><span class="eyebrow">EDUCATION</span><h2>Learn on OmniHub</h2></div><button class="secondary" id="studentBtn">Create student account</button></div>
       <div class="grid three">
@@ -61,7 +98,7 @@
     </section>
   </main>
 
-  <footer><strong>OmniHub</strong><span>Social • Business • Learning • Creative</span><small>© 2026 OmniHub. MVP frontend.</small></footer>
+  <footer><strong>OmniHub</strong><span>Social • Travel • Earn • Shop • Learning • Creative</span><small>© 2026 OmniHub. MVP frontend.</small></footer>
 
   <div class="modal" id="modal"><div class="modal-box"><button class="close" id="closeModal">×</button><h2 id="modalTitle">Welcome to OmniHub</h2><p id="modalText">This is the frontend MVP. Authentication, real-time messaging, payments and calls require secure backend services.</p><input id="nameInput" placeholder="Your name"><button class="primary" id="modalAction">Continue</button></div></div>
   <script src="app.js"></script>
