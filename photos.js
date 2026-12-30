@@ -99,7 +99,7 @@
   }
   form.addEventListener("submit",e=>{e.preventDefault();query=input.value.trim();if(query)search(true);});
   root.querySelectorAll("[data-photo-query]").forEach(b=>b.addEventListener("click",()=>{
-   query=b.dataset.photoQuery==="all"?"nature":b.dataset.photoQuery;
+   query=b.dataset.photoQuery==="all"?"photo":b.dataset.photoQuery;
    input.value=query;search(true);
   }));
   prev.addEventListener("click",()=>{if(loading||historyIndex<=0)return;historyIndex--;showPage(history[historyIndex],historyIndex);});
@@ -109,6 +109,28 @@
    if(provider==="openverse"&&openversePage<openversePageCount){openversePage++;search(false);}
    else{provider="commons";search(false);}
   });
+
+  const viewer=document.createElement("div");
+  viewer.className="photo-viewer";viewer.hidden=true;
+  viewer.innerHTML='<div class="photo-viewer-backdrop" data-viewer-close></div><section class="photo-viewer-dialog" role="dialog" aria-modal="true" aria-label="ছবি দেখুন"><button type="button" class="photo-viewer-close" data-viewer-close aria-label="বন্ধ করুন">×</button><img class="photo-viewer-image" alt=""><div class="photo-viewer-caption"><h3 class="photo-viewer-title"></h3><p class="photo-viewer-meta"></p><p class="photo-viewer-license"></p><div class="photo-viewer-actions"><a class="secondary photo-viewer-source" target="_blank" rel="noopener noreferrer">মূল উৎস ও লাইসেন্স</a><a class="primary photo-viewer-download" target="_blank" rel="noopener noreferrer">ছবি খুলুন / সংরক্ষণ</a></div></div></section>';
+  root.appendChild(viewer);
+  const closeViewer=()=>{viewer.hidden=true;document.body.classList.remove("photo-viewer-open");};
+  root.addEventListener("click",e=>{
+   const trigger=e.target.closest(".photo-preview-trigger");
+   if(trigger){
+    const d=trigger.dataset;
+    viewer.querySelector(".photo-viewer-image").src=d.previewImage;
+    viewer.querySelector(".photo-viewer-image").alt=d.previewTitle;
+    viewer.querySelector(".photo-viewer-title").textContent=d.previewTitle;
+    viewer.querySelector(".photo-viewer-meta").textContent="নির্মাতা: "+(d.previewCreator||"তথ্য দেওয়া নেই");
+    viewer.querySelector(".photo-viewer-license").textContent="লাইসেন্স: "+(d.previewLicense||"মূল উৎসে যাচাই করুন");
+    viewer.querySelector(".photo-viewer-source").href=d.previewSource;
+    viewer.querySelector(".photo-viewer-download").href=d.previewDownload;
+    viewer.hidden=false;document.body.classList.add("photo-viewer-open");
+   }
+   if(e.target.closest("[data-viewer-close]"))closeViewer();
+  });
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!viewer.hidden)closeViewer();});
   query="nature landscape";input.value=query;search(true);
  });
 })();
