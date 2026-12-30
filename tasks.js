@@ -1,0 +1,15 @@
+// Authenticated task submissions are portfolio records, not paid-work guarantees.
+(() => {
+  document.addEventListener("DOMContentLoaded", () => {
+    const section=document.getElementById("earn");
+    const client=window.omnihubSupabase;
+    if(!section)return;
+    const panel=document.createElement("div");panel.className="card";panel.style.marginTop="18px";
+    panel.innerHTML='<h3>Submit a sample task</h3><p>Use this to save a writing, research or image-tagging sample to your account. This is not a paid task or payout service.</p><form id="omniTaskForm" style="display:grid;gap:9px"><label for="omniTaskCategory">Task category</label><select id="omniTaskCategory"><option>Writing and translation</option><option>Research and feedback</option><option>Image tagging</option></select><label for="omniTaskSubmission">Your work sample</label><textarea id="omniTaskSubmission" required minlength="20" maxlength="5000" rows="4" placeholder="Write at least 20 characters"></textarea><button class="primary" type="submit">Save submission</button></form><p id="omniTaskStatus" role="status" aria-live="polite"></p><div id="omniTaskHistory"></div>';
+    section.appendChild(panel);
+    const form=panel.querySelector("#omniTaskForm"),status=panel.querySelector("#omniTaskStatus"),history=panel.querySelector("#omniTaskHistory");
+    async function load(){if(!client)return;const {data,error}=await client.from("task_submissions").select("task_category,status,created_at").order("created_at",{ascending:false}).limit(10);history.replaceChildren();if(error){status.textContent="Submission history will be available after the feature upgrade SQL is applied.";return;}if(!data?.length)return;const h=document.createElement("h4");h.textContent="Your recent submissions";history.appendChild(h);data.forEach(row=>{const p=document.createElement("p");p.textContent=row.task_category+" · "+row.status+" · "+new Date(row.created_at).toLocaleDateString();history.appendChild(p);});}
+    form.addEventListener("submit",async event=>{event.preventDefault();if(!client){status.textContent="Submission service is not connected.";return;}const {data,error}=await client.auth.getUser();if(error||!data.user){status.textContent="Please sign in to save a submission.";return;}const submit=form.querySelector("button[type=submit]");submit.disabled=true;status.textContent="Saving…";try{const {error:saveError}=await client.from("task_submissions").insert({user_id:data.user.id,task_category:form.querySelector("#omniTaskCategory").value,submission:form.querySelector("#omniTaskSubmission").value.trim()});if(saveError)throw saveError;form.reset();status.textContent="Your sample submission was saved to your account.";await load();}catch(err){status.textContent="Could not save submission: "+(err.message||"Check feature database setup.");}finally{submit.disabled=false;}});
+    client?.auth.getUser().then(({data})=>{if(data.user)load();});
+  });
+})();
