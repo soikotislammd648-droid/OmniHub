@@ -139,7 +139,7 @@
     authPanel.querySelector("#omniForgotPassword").addEventListener("click", async () => {
       if (!client) return setStatus("Password recovery is unavailable because the account service is not connected.");
       const email = authPanel.querySelector("#omniEmail").value.trim();
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return setStatus("Enter your registered email address first, then tap Forgot password.");
       }
       const resetButton = authPanel.querySelector("#omniForgotPassword");
