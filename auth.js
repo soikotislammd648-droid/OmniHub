@@ -67,13 +67,15 @@
       const display = authPanel.querySelector("#omniDisplayName");
       display.style.display = mode === "signup" ? "block" : "none";
       authPanel.querySelector('label[for="omniDisplayName"]').style.display = mode === "signup" ? "block" : "none";
-      authPanel.querySelector("#omniPassword").autocomplete = mode === "signup" ? "new-password" : "current-password";
-      authPanel.querySelector("#omniAuthSubmit").textContent = mode === "signup" ? "Create account" : "Sign in";
+      authPanel.querySelector("#omniPassword").autocomplete = mode === "signin" ? "current-password" : "new-password";
+      authPanel.querySelector("#omniAuthSubmit").textContent = mode === "signup" ? "Create account" : (mode === "recovery" ? "Save new password" : "Sign in");
+      authPanel.querySelector("#omniForgotPassword").style.display = mode === "signin" ? "block" : "none";
+      authPanel.querySelector("#omniSwitchMode").style.display = mode === "recovery" ? "none" : "block";
       authPanel.querySelector("#omniSwitchMode").textContent = mode === "signup" ? "Already have an account? Sign in" : "New to OmniHub? Create an account";
       title.textContent = mode === "signup" ? "Create your OmniHub account" : "Sign in to OmniHub";
       message.textContent = mode === "signup"
         ? "Use your email and a password of at least 8 characters. We will send an email verification link."
-        : "Sign in with the email and password you used to register.";
+        : (mode === "recovery" ? "Choose a new password of at least 8 characters." : "Sign in with the email and password you used to register.");
       authPanel.reset();
       modal.setAttribute("aria-hidden", "false");
       modal.classList.add("show");
@@ -171,7 +173,16 @@
       setStatus("Connecting to OmniHub account service…");
       setBusy(true);
       try {
-        if (mode === "signup") {
+        if (mode === "recovery") {
+          const { error } = await client.auth.updateUser({ password });
+          if (error) throw error;
+          mode = "signin";
+          authPanel.querySelector("#omniPassword").value = "";
+          setStatus("Your password has been updated. You can now sign in with the new password.");
+          authPanel.querySelector("#omniAuthSubmit").textContent = "Sign in";
+          authPanel.querySelector("#omniForgotPassword").style.display = "block";
+          authPanel.querySelector("#omniSwitchMode").style.display = "block";
+        } else if (mode === "signup") {
           const { data, error } = await client.auth.signUp({
             email, password,
             options: {
@@ -220,7 +231,25 @@
 
     if (client) {
       client.auth.getSession().then(({ data }) => updateButton(data.session?.user || null));
-      client.auth.onAuthStateChange((_event, session) => updateButton(session?.user || null));
+      client.auth.onAuthStateChange((event, session) => {
+        updateButton(session?.user || null);
+        if (event === "PASSWORD_RECOVERY") {
+          mode = "recovery";
+          authPanel.style.display = "block";
+          showBaseControls(false);
+          authPanel.querySelector("#omniDisplayName").style.display = "none";
+          authPanel.querySelector('label[for="omniDisplayName"]').style.display = "none";
+          authPanel.querySelector("#omniPassword").value = "";
+          authPanel.querySelector("#omniPassword").autocomplete = "new-password";
+          authPanel.querySelector("#omniAuthSubmit").textContent = "Save new password";
+          authPanel.querySelector("#omniForgotPassword").style.display = "none";
+          authPanel.querySelector("#omniSwitchMode").style.display = "none";
+          title.textContent = "Choose a new password";
+          setStatus("Enter a new password with at least 8 characters.");
+          modal.setAttribute("aria-hidden", "false");
+          modal.classList.add("show");
+        }
+      });
     } else {
       // Keep demo controls from silently pretending to create a real account.
       const login = document.getElementById("loginBtn");
