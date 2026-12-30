@@ -36,7 +36,7 @@ assert.doesNotMatch(cart, /from\("order_requests"\)\.insert/,
   "Browsers must not be allowed to submit client-calculated order totals.");
 assert.match(sql, /create or replace function public\.create_order_request/i,
   "The database must expose a server-side order request function.");
-assert.match(sql, /sum\(price\*quantity\)/i,
+assert.match(sql, /sum\s*\(\s*price\s*\*\s*quantity\s*\)/i,
   "Order totals must be calculated from current database product prices.");
 assert.match(sql, /grant execute on function public\.create_order_request\(jsonb\) to authenticated/i,
   "Only authenticated users should be able to call the order function.");
