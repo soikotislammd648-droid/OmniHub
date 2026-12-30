@@ -136,7 +136,9 @@
       const key=book.key||"";
       const canRead=book.ebook_access==="public"||book.ebook_access==="borrowable"||book.has_fulltext===true;
       const detail=key?"https://openlibrary.org"+key:"https://openlibrary.org/";
-      return '<article class="card learning-resource"><span class="eyebrow">OPEN LIBRARY · '+esc(year)+'</span><h3>'+esc(book.title||"শিরোনাম নেই")+'</h3><p>'+esc(authors)+'</p><p class="book-meta">'+esc((book.subject||[]).slice(0,3).join(" · ")||"বিষয় উল্লেখ নেই")+'</p><div class="paper-actions">'+(canRead?'<a class="primary" href="'+esc(detail)+'" target="_blank" rel="noopener noreferrer">অনলাইনে পড়ার চেষ্টা করুন ↗</a>':'<a class="secondary" href="'+esc(detail)+'" target="_blank" rel="noopener noreferrer">বইয়ের তথ্য / প্রাপ্যতা ↗</a>')+'</div></article>';
+      const title=book.title||"শিরোনাম নেই";
+      const readAction=canRead?'<button type="button" class="primary" data-wide-read="'+esc(detail)+'" data-wide-title="'+esc(title)+'">OmniHub-এ পড়ুন</button>':'<a class="secondary" href="'+esc(detail)+'" target="_blank" rel="noopener noreferrer">বইয়ের তথ্য / প্রাপ্যতা ↗</a>';
+      return '<article class="card learning-resource"><span class="eyebrow">OPEN LIBRARY · '+esc(year)+'</span><h3>'+esc(title)+'</h3><p>'+esc(authors)+'</p><p class="book-meta">'+esc((book.subject||[]).slice(0,3).join(" · ")||"বিষয় উল্লেখ নেই")+'</p><div class="paper-actions">'+readAction+'<button type="button" class="secondary" data-save-wide="'+esc(detail)+'" data-save-title="'+esc(title)+'" data-save-author="'+esc(authors)+'">পরে পড়ার জন্য রাখুন ☆</button></div></article>';
     }
     async function searchWideBooks(reset=true){
       const token=++wideQueryToken;
@@ -167,6 +169,41 @@
         if(reset)wideResults.innerHTML='<article class="card learning-resource"><p>লাইভ ক্যাটালগে সংযোগ হয়নি।</p></article>';
       }
     }
+    const SAVED_BOOKS_KEY="omnihub_saved_learning_books_v1";
+    function readSavedBooks(){
+      try{const value=JSON.parse(localStorage.getItem(SAVED_BOOKS_KEY)||"[]");return Array.isArray(value)?value:[];}
+      catch(_){return [];}
+    }
+    function renderSavedBooks(){
+      const host=$("savedLearningBooks");
+      if(!host)return;
+      const saved=readSavedBooks();
+      host.innerHTML=saved.length?saved.map((b,i)=>'<article class="card learning-resource"><h4>'+esc(b.title)+'</h4><p class="book-meta">'+esc(b.author||"")+'</p><div class="paper-actions"><button type="button" class="primary" data-saved-read="'+i+'">পড়ুন</button><button type="button" class="secondary" data-saved-remove="'+i+'">তালিকা থেকে সরান</button></div></article>').join(""):'<p class="book-meta">এখনো কোনো বই সংরক্ষণ করা হয়নি। বইয়ের পাশে ☆ বোতাম চাপুন।</p>';
+    }
+    wideResults?.addEventListener("click",e=>{
+      const read=e.target.closest("[data-wide-read]");
+      if(read){openReader({book_title:read.dataset.wideTitle,source_url:read.dataset.wideRead});return;}
+      const save=e.target.closest("[data-save-wide]");
+      if(save){
+        const saved=readSavedBooks();
+        const url=save.dataset.saveWide;
+        if(!saved.some(b=>b.url===url)){
+          saved.unshift({url,title:save.dataset.saveTitle,author:save.dataset.saveAuthor});
+          try{localStorage.setItem(SAVED_BOOKS_KEY,JSON.stringify(saved.slice(0,100)));}catch(_){}
+        }
+        renderSavedBooks();
+        save.textContent="সংরক্ষিত ✓";
+        save.disabled=true;
+      }
+    });
+    $("savedLearningBooks")?.addEventListener("click",e=>{
+      const read=e.target.closest("[data-saved-read]");
+      const remove=e.target.closest("[data-saved-remove]");
+      const saved=readSavedBooks();
+      if(read){const b=saved[Number(read.dataset.savedRead)];if(b)openReader({book_title:b.title,source_url:b.url});}
+      if(remove){saved.splice(Number(remove.dataset.savedRemove),1);try{localStorage.setItem(SAVED_BOOKS_KEY,JSON.stringify(saved));}catch(_){}renderSavedBooks();}
+    });
+    renderSavedBooks();
     $("wideBookSearchBtn")?.addEventListener("click",()=>searchWideBooks(true));
     $("wideBookResetBtn")?.addEventListener("click",()=>{$("wideBookSearch").value="";$("wideBookLevel").value="";searchWideBooks(true);});
     $("wideBookSearch")?.addEventListener("keydown",e=>{if(e.key==="Enter")searchWideBooks(true);});
