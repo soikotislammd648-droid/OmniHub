@@ -34,14 +34,14 @@
       // OmniHub sign-in is handled once by the app. Do not ask for another
       // login or perform a separate account check when a learner taps a book.
       const dialog=$("learningReader"), frame=$("learningReaderFrame"), title=$("learningReaderTitle"), fallback=$("learningReaderFallback");
-      if(dialog&&frame&&title&&fallback){
+      if(dialog&&frame&&title){
         title.textContent=book.book_title||"বই পড়ুন";
+        if(fallback){fallback.href=book.source_url;fallback.hidden=true;}
         frame.src=book.source_url;
-        fallback.href=book.source_url;
         if(typeof dialog.showModal==="function") dialog.showModal();
-        else window.open(book.source_url,"_blank","noopener");
+        else status.textContent="এই ডিভাইসে OmniHub-এর ভিতরের Reader চালু করা যাচ্ছে না।";
       }else{
-        window.open(book.source_url,"_blank","noopener");
+        status.textContent="OmniHub Reader পাওয়া যায়নি। পৃষ্ঠাটি রিফ্রেশ করে আবার চেষ্টা করুন।";
       }
     }
     document.addEventListener("click",e=>{const btn=e.target.closest(".library-portal-open");if(!btn)return;openReader({book_title:btn.dataset.title,source_url:btn.dataset.url});});
@@ -220,7 +220,7 @@
       const readUrl=formats["text/html"]||formats["text/html; charset=utf-8"]||formats["text/plain; charset=utf-8"]||formats["text/plain"]||formats["application/epub+zip"];
       const author=(book.authors||[]).map(a=>a.name).join(", ")||"লেখক উল্লেখ নেই";
       const topics=(book.subjects||[]).slice(0,2).join(" · ");
-      return '<article class="card learning-resource"><span class="eyebrow">PUBLIC DOMAIN · '+esc((book.languages||[]).join(", ").toUpperCase())+'</span><h3>'+esc(book.title)+'</h3><p>'+esc(author)+'</p><p class="book-meta">'+esc(topics||"উন্মুক্ত ডিজিটাল বই")+'</p><p class="book-meta">ডাউনলোড: '+Number(book.download_count||0).toLocaleString()+'</p>'+(readUrl?'<div class="paper-actions"><button type="button" class="primary" data-open-gutenberg="'+esc(readUrl)+'" data-book-title="'+esc(book.title)+'">OmniHub-এ পড়ুন</button><a class="secondary" href="'+esc(readUrl)+'" target="_blank" rel="noopener noreferrer">মূল উৎসে খুলুন ↗</a></div>':'<span class="book-meta">অনলাইন পড়ার ফরম্যাট পাওয়া যায়নি</span>')+'</article>';
+      return '<article class="card learning-resource"><span class="eyebrow">PUBLIC DOMAIN · '+esc((book.languages||[]).join(", ").toUpperCase())+'</span><h3>'+esc(book.title)+'</h3><p>'+esc(author)+'</p><p class="book-meta">'+esc(topics||"উন্মুক্ত ডিজিটাল বই")+'</p><p class="book-meta">ডাউনলোড: '+Number(book.download_count||0).toLocaleString()+'</p>'+(readUrl?'<div class="paper-actions"><button type="button" class="primary" data-open-gutenberg="'+esc(readUrl)+'" data-book-title="'+esc(book.title)+'">OmniHub-এর ভিতরে পড়ুন</button></div>':'<span class="book-meta">অনলাইন পড়ার ফরম্যাট পাওয়া যায়নি</span>')+'</article>';
     }
     async function loadOpenBooks(append=false){
       const request=++openRequest;
