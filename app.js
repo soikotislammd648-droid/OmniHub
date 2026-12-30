@@ -190,5 +190,47 @@ document.addEventListener("DOMContentLoaded", () => {
     link.click();
   });
 
+
+  $(".taskBtn").forEach((button) => {
+    button.addEventListener("click", () => {
+      const category = button.dataset.task || "Online tasks";
+      info(category, "Task examples are being prepared. Real paid tasks, rates, verification and withdrawals are not active yet. Do not pay anyone to access a task.");
+    });
+  });
+
+  $(".category").forEach((button) => {
+    button.addEventListener("click", () => {
+      $(".category").forEach((item) => item.classList.toggle("active", item === button));
+      const category = button.dataset.category;
+      $(".market-product").forEach((product) => {
+        product.hidden = category !== "all" && product.dataset.category !== category;
+      });
+    });
+  });
+
+  const photoInput = $("#photoInput");
+  const photoStatus = $("#photoStatus");
+  const photoPreview = $("#photoPreview");
+  photoInput?.addEventListener("change", () => {
+    const files = Array.from(photoInput.files || []);
+    if (photoStatus) photoStatus.textContent = files.length ? files.length + " photo(s) selected" : "No photos selected";
+    if (photoPreview) {
+      photoPreview.replaceChildren();
+      files.slice(0, 8).forEach((file) => {
+        if (!file.type.startsWith("image/")) return;
+        const image = document.createElement("img");
+        image.alt = "Selected photo preview";
+        image.src = URL.createObjectURL(file);
+        photoPreview.appendChild(image);
+      });
+    }
+  });
+  $("#photoSubmit")?.addEventListener("click", () => {
+    const count = photoInput?.files?.length || 0;
+    info("Photo listing preparation", count
+      ? count + " photo(s) selected. This is a local preview only; publishing, licensing, sales and payouts will become available after secure accounts and payment services are connected."
+      : "Choose one or more original photos first. This tool currently previews photos on your device and does not upload or sell them.");
+  });
+
   updateLoginButton();
 });
