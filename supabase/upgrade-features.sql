@@ -96,9 +96,9 @@ begin
     raise exception 'All products in one order must use the same currency.';
   end if;
 
-  insert into public.order_requests(buyer_id,items,total,currency)
+  insert into public.order_requests as inserted_order(buyer_id,items,total,currency)
   values(auth.uid(),v_items,v_total,v_currency)
-  returning public.order_requests.id into v_order_id;
+  returning inserted_order.id into v_order_id;
 
   return query select v_order_id,'pending'::text,v_total,v_currency;
 end;
