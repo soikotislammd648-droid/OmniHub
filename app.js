@@ -184,14 +184,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const [title, body, question, answer] = lessons[index];
         openModal({
           title: course + " · Lesson " + (index + 1) + ": " + title,
-          text: body + "\\n\\nQuick check: " + question,
+          text: body + "\n\nQuick check: " + question,
           actionText: "Check answer",
           showInput: true,
           inputPlaceholder: "Type your answer",
           onAction: () => {
             const given = modalInput.value.trim().toLowerCase();
             if (given !== answer.toLowerCase()) {
-              modalText.textContent = body + "\\n\\nTry again: " + question + "\\nHint: think about the key idea in this lesson.";
+              modalText.textContent = body + "\n\nTry again: " + question + "\nHint: think about the key idea in this lesson.";
               modalInput.value = "";
               modalInput.focus();
               return;
