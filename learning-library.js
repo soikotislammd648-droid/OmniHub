@@ -171,6 +171,7 @@
     $("wideBookResetBtn")?.addEventListener("click",()=>{$("wideBookSearch").value="";$("wideBookLevel").value="";searchWideBooks(true);});
     $("wideBookSearch")?.addEventListener("keydown",e=>{if(e.key==="Enter")searchWideBooks(true);});
     wideMore?.addEventListener("click",()=>{widePage++;searchWideBooks(false);});
+    searchWideBooks(true);
 
     // Search the live Project Gutenberg public-domain catalogue (32 results per page).
     const openResults=$("openBookResults"), openCount=$("openBookCount"), openStatus=$("openBookStatus"), moreOpen=$("loadMoreOpenBooks");
