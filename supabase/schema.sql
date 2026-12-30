@@ -232,3 +232,25 @@ with check (student_id = auth.uid() and exists (
 -- Enable Realtime for chat messages in Supabase Dashboard if desired.
 -- Before production, add rate limits, reporting/moderation, storage policies,
 -- email verification, backups and security review. Never expose service_role keys.
+
+
+-- Automatically add the creator as the first conversation member.
+-- Without this, a newly created conversation would be invisible under member-only RLS.
+create or replace function public.add_conversation_creator_as_member()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.conversation_members (conversation_id, user_id)
+  values (new.id, new.created_by)
+  on conflict (conversation_id, user_id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists add_conversation_creator_member on public.conversations;
+create trigger add_conversation_creator_member
+after insert on public.conversations
+for each row execute procedure public.add_conversation_creator_as_member();
