@@ -127,6 +127,51 @@
     examResults?.addEventListener("click",e=>{const btn=e.target.closest("[data-paper-read]");if(!btn)return;const paper=(window.omniHubExamPapers||[]).find(p=>String(p.id)===btn.dataset.paperRead);if(paper)openReader({book_title:paper.title,source_url:paper.viewer_url||paper.source_url});});
     searchExamPapers();
 
+    // Live global book discovery via Open Library; results are paginated and access rights vary.
+    const wideResults=$("wideBookResults"), wideCount=$("wideBookCount"), wideStatus=$("wideBookStatus"), wideMore=$("wideBookMoreBtn");
+    let widePage=1, wideTotal=0, wideQueryToken=0;
+    function wideBookCard(book){
+      const authors=(book.author_name||[]).slice(0,2).join(", ")||"লেখক উল্লেখ নেই";
+      const year=book.first_publish_year||"";
+      const key=book.key||"";
+      const canRead=book.ebook_access==="public"||book.ebook_access==="borrowable"||book.has_fulltext===true;
+      const detail=key?"https://openlibrary.org"+key:"https://openlibrary.org/";
+      return '<article class="card learning-resource"><span class="eyebrow">OPEN LIBRARY · '+esc(year)+'</span><h3>'+esc(book.title||"শিরোনাম নেই")+'</h3><p>'+esc(authors)+'</p><p class="book-meta">'+esc((book.subject||[]).slice(0,3).join(" · ")||"বিষয় উল্লেখ নেই")+'</p><div class="paper-actions">'+(canRead?'<a class="primary" href="'+esc(detail)+'" target="_blank" rel="noopener noreferrer">অনলাইনে পড়ার চেষ্টা করুন ↗</a>':'<a class="secondary" href="'+esc(detail)+'" target="_blank" rel="noopener noreferrer">বইয়ের তথ্য / প্রাপ্যতা ↗</a>')+'</div></article>';
+    }
+    async function searchWideBooks(reset=true){
+      const token=++wideQueryToken;
+      const term=$("wideBookSearch").value.trim();
+      const levelTerm=$("wideBookLevel").value;
+      const query=[term,levelTerm].filter(Boolean).join(" ")||"textbooks education";
+      if(reset){widePage=1;wideTotal=0;wideResults.innerHTML='<article class="card learning-resource"><p>বিশ্বব্যাপী বই খোঁজা হচ্ছে…</p></article>';}
+      wideStatus.textContent="Open Library থেকে বইয়ের তথ্য আনা হচ্ছে…";
+      wideMore.hidden=true;
+      try{
+        const params=new URLSearchParams({q:query,page:String(widePage),limit:"50",fields:"key,title,author_name,first_publish_year,subject,ebook_access,has_fulltext"});
+        const response=await fetch("https://openlibrary.org/search.json?"+params.toString(),{headers:{Accept:"application/json"}});
+        if(!response.ok)throw new Error("ক্যাটালগ সার্ভার উত্তর দেয়নি");
+        const data=await response.json();
+        if(token!==wideQueryToken)return;
+        wideTotal=Number(data.numFound)||0;
+        const docs=data.docs||[];
+        if(reset)wideResults.innerHTML="";
+        if(docs.length)wideResults.insertAdjacentHTML("beforeend",docs.map(wideBookCard).join(""));
+        wideCount.textContent=wideTotal.toLocaleString()+"টি ক্যাটালগ রেকর্ড · "+((widePage-1)*50+docs.length).toLocaleString()+"টি দেখানো";
+        if(!docs.length&&reset)wideResults.innerHTML='<article class="card learning-resource"><p>এই অনুসন্ধানে বই পাওয়া যায়নি। অন্য বিষয় বা শ্রেণির নাম লিখুন।</p></article>';
+        wideMore.hidden=docs.length===0||widePage*50>=wideTotal;
+        wideStatus.textContent="এটি বাইরের ক্যাটালগের বইয়ের তথ্য। বইয়ের কপি, ভাষা, ধার নেওয়া বা বিনামূল্যে পড়ার অনুমতি বইভেদে আলাদা; Read বোতাম না থাকলে তথ্যের পাতায় প্রাপ্যতা দেখুন।";
+      }catch(error){
+        if(token!==wideQueryToken)return;
+        wideCount.textContent="তথ্য পাওয়া যায়নি";
+        wideStatus.textContent="এই মুহূর্তে Open Library-তে সংযোগ করা যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।";
+        if(reset)wideResults.innerHTML='<article class="card learning-resource"><p>লাইভ ক্যাটালগে সংযোগ হয়নি।</p></article>';
+      }
+    }
+    $("wideBookSearchBtn")?.addEventListener("click",()=>searchWideBooks(true));
+    $("wideBookResetBtn")?.addEventListener("click",()=>{$("wideBookSearch").value="";$("wideBookLevel").value="";searchWideBooks(true);});
+    $("wideBookSearch")?.addEventListener("keydown",e=>{if(e.key==="Enter")searchWideBooks(true);});
+    wideMore?.addEventListener("click",()=>{widePage++;searchWideBooks(false);});
+
     // Search the live Project Gutenberg public-domain catalogue (32 results per page).
     const openResults=$("openBookResults"), openCount=$("openBookCount"), openStatus=$("openBookStatus"), moreOpen=$("loadMoreOpenBooks");
     let openNext=null, openTotal=0, openLoaded=0, openRequest=0;
