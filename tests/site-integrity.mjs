@@ -22,4 +22,8 @@ for (const asset of new Set(localAssets)) {
 
 assert.match(html, /<html lang="en">/i, "The page should declare its document language.");
 assert.match(html, /<meta name="viewport"/i, "The page should include a mobile viewport.");
+
+const photoQueries = [...html.matchAll(/data-photo-query="([^"]+)"/g)].map((match) => match[1]);
+assert.ok(photoQueries.length >= 20, "The photo library should expose its complete category directory.");
+assert.ok(photoQueries.every((query) => !/\\bOR\\b/.test(query)), "Photo category queries must use Openverse-supported pipe OR syntax.");
 console.log(`OmniHub site integrity checks passed: ${ids.length} unique IDs, ${new Set(anchors).size} valid in-page links, ${new Set(localAssets).size} local assets.`);
