@@ -37,6 +37,7 @@
     let user = null, channel = null, pc = null, stream = null;
     let activeCallId = null, peerId = null, pendingOffer = null, callMode = "video";
     let muted = false, cameraOff = false, seenSignals = new Set();
+    let localIceReady = false, queuedLocalIce = [], queuedRemoteIce = [];
 
     function status(message) { $("#omniCallStatus").textContent = message; }
     function openPanel(mode) {
@@ -98,8 +99,12 @@
             if (signal.signal_type === "answer" && pc) {
               await pc.setRemoteDescription(signal.payload);
               $("#omniCallState").textContent = "Connected";
-            } else if (signal.signal_type === "ice" && pc && signal.payload?.candidate) {
-              try { await pc.addIceCandidate(signal.payload.candidate); } catch (error) { console.warn("ICE candidate rejected", error); }
+            } else if (signal.signal_type === "ice" && signal.payload?.candidate) {
+              if (pc?.remoteDescription) {
+                try { await pc.addIceCandidate(signal.payload.candidate); } catch (error) { console.warn("ICE candidate rejected", error); }
+              } else {
+                queuedRemoteIce.push(signal.payload.candidate);
+              }
             } else if (signal.signal_type === "reject") {
               status("The member declined your call.");
               cleanup();
@@ -151,7 +156,10 @@
       // calls across restrictive mobile/carrier/firewall networks.
       pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
       pc.onicecandidate = (event) => {
-        if (event.candidate) sendSignal("ice", { candidate: event.candidate.toJSON() });
+        if (!event.candidate) return;
+        const candidate = event.candidate.toJSON();
+        if (localIceReady) sendSignal("ice", { candidate });
+        else queuedLocalIce.push(candidate);
       };
       pc.ontrack = (event) => {
         const remote = $("#omniRemoteVideo");
@@ -165,8 +173,8 @@
       };
       stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: callMode === "video" });
       $("#omniLocalVideo").srcObject = stream;
-      if (callMode === "audio") $("#omniLocalVideo").hidden = true;
-      else $("#omniLocalVideo").hidden = false;
+      $("#omniLocalVideo").hidden = callMode === "audio";
+      $("#omniRemoteVideo").hidden = callMode === "audio";
       stream.getTracks().forEach(track => pc.addTrack(track, stream));
     }
     async function startCall(person) {
@@ -183,6 +191,8 @@
         await pc.setLocalDescription(offer);
         const { error } = await sendSignal("offer", { ...pc.localDescription.toJSON(), mode: callMode, name: user.user_metadata?.display_name || "OmniHub member" });
         if (error) throw error;
+        localIceReady = true;
+        for (const candidate of queuedLocalIce.splice(0)) await sendSignal("ice", { candidate });
         $("#omniCallState").textContent = "Calling " + person.display_name + "…";
       } catch (error) {
         status("Could not start call: " + (error.message || "Check permissions and Supabase setup."));
@@ -196,10 +206,15 @@
         showStage("Connecting…");
         await makePeerConnection();
         await pc.setRemoteDescription(pendingOffer.payload);
+        for (const candidate of queuedRemoteIce.splice(0)) {
+          try { await pc.addIceCandidate(candidate); } catch (error) { console.warn("Queued ICE candidate rejected", error); }
+        }
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
         const { error } = await sendSignal("answer", pc.localDescription.toJSON());
         if (error) throw error;
+        localIceReady = true;
+        for (const candidate of queuedLocalIce.splice(0)) await sendSignal("ice", { candidate });
         pendingOffer = null;
         $("#omniCallState").textContent = "Connecting…";
       } catch (error) {
@@ -222,6 +237,7 @@
       $("#omniCallSearch").hidden = false;
       $("#omniLocalVideo").hidden = false;
       activeCallId = null; peerId = null; pendingOffer = null; muted = false; cameraOff = false;
+      localIceReady = false; queuedLocalIce = []; queuedRemoteIce = [];
       $("#omniMuteCall").textContent = "Mute mic";
       $("#omniCameraCall").textContent = "Turn camera off";
     }
@@ -248,6 +264,18 @@
       cameraOff = !cameraOff;
       stream?.getVideoTracks().forEach(track => { track.enabled = !cameraOff; });
       $("#omniCameraCall").textContent = cameraOff ? "Turn camera on" : "Turn camera off";
+    });
+
+    client?.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        user = session.user;
+        subscribeSignals();
+      } else {
+        if (channel) client.removeChannel(channel);
+        channel = null;
+        user = null;
+        cleanup();
+      }
     });
 
     for (const [id, mode] of [["videoBtn", "video"], ["audioBtn", "audio"]]) {
