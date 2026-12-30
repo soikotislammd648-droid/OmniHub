@@ -35,6 +35,7 @@
     const $ = (s) => panel.querySelector(s);
     let activeConversation = null;
     let activeUser = null;
+    let activeChannel = null;
     let busy = false;
 
     function status(message) { $("#omniChatStatus").textContent = message; }
@@ -120,9 +121,29 @@
     }
     async function openConversation(id, label = "Private conversation") {
       activeConversation = id;
+      if (activeChannel) {
+        await client.removeChannel(activeChannel);
+        activeChannel = null;
+      }
       $("#omniThread").hidden = false;
       $("#omniThreadTitle").textContent = label;
       await loadMessages();
+      // Realtime requires the messages table to be enabled in Supabase Realtime.
+      activeChannel = client.channel("omnihub-chat-" + id)
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: "conversation_id=eq." + id
+        }, (payload) => {
+          const msg = payload.new;
+          if (msg && msg.conversation_id === activeConversation) loadMessages();
+        })
+        .subscribe((state) => {
+          if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") {
+            status("Live updates are unavailable. You can still send and refresh messages.");
+          }
+        });
     }
     async function loadMessages() {
       const target = $("#omniMessages");
@@ -159,14 +180,19 @@
       busy = true;
       const submit = $("#omniSendForm button");
       submit.disabled = true;
-      const { error } = await client.from("messages").insert({
-        conversation_id: activeConversation, sender_id: activeUser.id, body
-      });
-      busy = false;
-      submit.disabled = false;
-      if (error) { status("Message was not sent: " + error.message); return; }
-      input.value = "";
-      await loadMessages();
+      try {
+        const { error } = await client.from("messages").insert({
+          conversation_id: activeConversation, sender_id: activeUser.id, body
+        });
+        if (error) throw error;
+        input.value = "";
+        await loadMessages();
+      } catch (error) {
+        status("Message was not sent: " + (error.message || "Please try again."));
+      } finally {
+        busy = false;
+        submit.disabled = false;
+      }
     });
 
     for (const id of openButtons) {
