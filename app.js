@@ -199,6 +199,7 @@ document.addEventListener("DOMContentLoaded", () => {
             index += 1;
             localStorage.setItem("omnihub_progress_" + course, String(index));
             updateCourseProgress();
+            document.dispatchEvent(new CustomEvent("omnihub:course-progress", { detail: { course, completed: index } }));
             if (index < lessons.length) {
               openModal({
                 title: "Correct! Lesson completed",
