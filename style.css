@@ -54,3 +54,9 @@
 .learning-open-catalog{margin:26px 0;padding:20px}.learning-open-catalog>p{color:var(--muted);line-height:1.6}
 .learning-open-catalog .learning-filters{margin-top:16px}
 @media(max-width:600px){.learning-open-catalog{padding:14px}}
+
+.learning-exam-bank,.learning-open-catalog{margin:24px 0;padding:20px}
+.learning-exam-bank>p,.learning-open-catalog>p{color:var(--muted);line-height:1.6}
+.paper-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.paper-actions a{display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:600px){.learning-exam-bank,.learning-open-catalog{padding:14px}.paper-actions>*{flex:1;justify-content:center;text-align:center}}
