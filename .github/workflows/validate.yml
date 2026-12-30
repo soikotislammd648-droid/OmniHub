@@ -63,5 +63,5 @@ jobs:
           grep -q 'sitemap.xml' robots.txt
           grep -q 'rel="canonical"' index.html
           grep -q 'google-site-verification:' google298867d5316a18d9.html
-          node -e 'const m="$39.99".match(/[0-9]+(?:\\.[0-9]{1,2})?/); if (!m || Number(m[0]) !== 39.99) process.exit(1)'
+          node -e 'const m="$39.99".match(/[0-9]+(?:\.[0-9]{1,2})?/); if (!m || Number(m[0]) !== 39.99) process.exit(1)'
           grep -q 'https://soikotislammd648-droid.github.io/OmniHub/' sitemap.xml
