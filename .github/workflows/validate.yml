@@ -26,8 +26,10 @@ jobs:
           node --check social.js
           node --check market.js
           node --check supabase-config.js
-      - name: Check required frontend and backend files
+          node --check service-worker.js
+      - name: Validate manifest and required deployment files
         run: |
+          node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest', 'utf8'))"
           test -s index.html
           test -s style.css
           test -s app.js
@@ -35,4 +37,10 @@ jobs:
           test -s social.js
           test -s market.js
           test -s supabase-config.js
+          test -s service-worker.js
+          test -s manifest.webmanifest
           test -s supabase/schema.sql
+          grep -q 'social.js' service-worker.js
+          grep -q 'market.js' service-worker.js
+          grep -q 'sitemap.xml' robots.txt
+          grep -q 'https://soikotislammd648-droid.github.io/OmniHub/' sitemap.xml
