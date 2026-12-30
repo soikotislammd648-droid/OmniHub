@@ -29,7 +29,7 @@ The latest frontend code is deployed on GitHub Pages. As of 30 December 2026, Gi
 Until that verification is complete, do not treat OmniHub registration or messaging as production-ready and do not enter sensitive information.
 
 Other features that are not production services yet:
-- Audio/video calling is not connected to a signaling/TURN provider.
+- Audio/video call UI now uses WebRTC peer connections and Supabase Realtime signaling after the call-signaling SQL migration is applied. It currently uses STUN only; a managed TURN service and two-account real-network testing are required before reliable production launch.
 - Order requests are recorded but do not charge money; seller acceptance, payment, refunds and delivery are not active.
 - Photo uploads can be submitted to Supabase Storage for pending review after the feature upgrade SQL is applied; public sale, licensing workflow, checkout and creator payouts are not active.
 - Task sample submissions are stored for the user's portfolio; no paid task provider or guaranteed earnings is connected.
