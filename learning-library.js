@@ -67,12 +67,14 @@
         const [bookRes,statsRes]=await Promise.race([remote,timeout]);
         if(bookRes.error) throw bookRes.error;
         const dbBooks=(bookRes.data||[]).filter(b=>b.source_url);
-        books=[...starterBooks,...dbBooks];
+        const byUrl=new Map();
+        [...starterBooks,...dbBooks].forEach(b=>byUrl.set(b.source_url,b));
+        books=[...byUrl.values()];
         const stats=Array.isArray(statsRes.data)?statsRes.data[0]:statsRes.data;
         renderDirectory(books);
         setStat("libraryBookCount",books.length);
         setStat("libraryCountryCount",new Set(books.map(b=>b.country)).size);
-        setStat("libraryStudentCount",stats?.student_count??0);
+        setStat("libraryStudentCount",Number(stats?.student_count)||0);
         setStat("librarySubjectCount",new Set(books.map(b=>b.subject)).size);
         renderBooks();
         status.textContent="বিনামূল্যের বই সবার জন্য উন্মুক্ত। প্রকাশিত অতিরিক্ত বইও যুক্ত হয়েছে।";
