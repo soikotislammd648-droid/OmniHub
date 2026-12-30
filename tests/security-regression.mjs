@@ -8,6 +8,7 @@ const photos = read("photos.js");
 const auth = read("auth.js");
 const cart = read("cart.js");
 const calls = read("calls.js");
+const social = read("social.js");
 
 assert.match(sql, /values\s*\(\s*'omnihub-photos'\s*,\s*'omnihub-photos'\s*,\s*false\s*,/i,
   "Photo originals must be stored in a private bucket.");
@@ -25,6 +26,12 @@ assert.match(schema, /grant update \(display_name, avatar_url\) on public\.profi
   "Members may only edit approved profile columns.");
 assert.match(auth, /signUp\(/, "Email registration flow should remain present.");
 assert.match(auth, /signInWithPassword\(/, "Password sign-in flow should remain present.");
+assert.match(schema, /create trigger add_conversation_creator_member/i,
+  "New conversations must automatically add their creator as a member.");
+assert.match(social, /\.insert\(\{ conversation_id: conversation\.id, user_id: person\.id \}\)/,
+  "Chat creation must insert only the other participant because the database trigger adds the creator.");
+assert.doesNotMatch(social, /\{ conversation_id: conversation\.id, user_id: activeUser\.id \}/,
+  "Chat creation must not insert the creator twice and violate the membership primary key.");
 assert.match(cart, /order_requests/, "Cart should save order requests, not claim payment.");
 console.log("OmniHub security regression checks passed.");
 
