@@ -10,6 +10,10 @@ OmniHub is an all-in-one web platform MVP combining social, business, shopping, 
 - Demo shopping cart (no orders or payments)
 - Course preview screens (no course database or progress tracking)
 - Drawing canvas with touch/stylus support and PNG export
+- Featured world-travel destination cards with map links (illustrative ratings, not verified reviews)
+- Small online-task discovery categories with clear non-guaranteed earnings notices
+- Local photo selection/preview for a future creator marketplace (not uploaded or sold yet)
+- Marketplace category filters and sample product cards (no checkout or payments)
 
 ## Important security and product status
 
