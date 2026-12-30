@@ -78,8 +78,7 @@
       result=await fetchOpenverse(openversePage);
       if(result.items.length){
        openversePageCount=result.pageCount;
-       entry={items:result.items,label:"Openverse · পৃষ্ঠা "+openversePage,hasMore:openversePage<openversePageCount||true};
-       entry.hasMore=openversePage<openversePageCount;
+       entry={items:result.items,label:"Openverse · পৃষ্ঠা "+openversePage,hasMore:true};
       }else{provider="commons";result=await fetchCommons();entry={items:result.items,label:"Wikimedia Commons · পৃষ্ঠা "+commonsPage,hasMore:result.hasMore};}
      }catch(error){
       if(openversePage>1)throw error;
