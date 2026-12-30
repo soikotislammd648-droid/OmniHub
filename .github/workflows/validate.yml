@@ -32,8 +32,9 @@ jobs:
           node --check photos.js
           node --check supabase-config.js
           node --check service-worker.js
-      - name: Run security regression checks
-        run: node tests/security-regression.mjs
+      - name: Run security and site integrity checks
+        run: |
+          node tests/security-regression.mjs
           node tests/site-integrity.mjs
       - name: Validate manifest and required deployment files
         run: |
