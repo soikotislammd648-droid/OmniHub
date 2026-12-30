@@ -49,6 +49,8 @@ jobs:
           test -s supabase/upgrade-features.sql
           test -s supabase-config.js
           test -s service-worker.js
+          test -s GOOGLE_SEARCH_CONSOLE.md
+          test -s google298867d5316a18d9.html
           test -s manifest.webmanifest
           test -s supabase/schema.sql
           grep -q 'social.js' service-worker.js
@@ -59,4 +61,7 @@ jobs:
           grep -q 'cart.js' service-worker.js
           grep -q 'photos.js' service-worker.js
           grep -q 'sitemap.xml' robots.txt
+          grep -q 'rel="canonical"' index.html
+          grep -q 'google-site-verification:' google298867d5316a18d9.html
+          node -e 'const m="$39.99".match(/[0-9]+(?:\\.[0-9]{1,2})?/); if (!m || Number(m[0]) !== 39.99) process.exit(1)'
           grep -q 'https://soikotislammd648-droid.github.io/OmniHub/' sitemap.xml
