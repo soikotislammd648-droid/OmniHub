@@ -154,6 +154,23 @@
           <p id="learningLibraryStatus" class="notice" role="status">বইয়ের তালিকা প্রস্তুত করা হচ্ছে।</p>
         </div>
       </div>
+      <section class="learning-exam-bank card" id="exam-question-bank">
+        <span class="eyebrow">OMNIHUB · EXAM ARCHIVE</span>
+        <h2>📝 পরীক্ষার প্রশ্নব্যাংক</h2>
+        <p>বোর্ড, বিশ্ববিদ্যালয়, পরীক্ষা, শ্রেণি, বিষয় ও সাল অনুযায়ী প্রশ্নপত্র খুঁজুন। যাচাইকৃত প্রশ্নপত্র OmniHub-এর ভেতরেই পড়ুন; চাইলে মূল উৎসেও খুলুন।</p>
+        <div class="learning-filters">
+          <label for="paperCountry">দেশ</label><select id="paperCountry"><option value="">সব দেশ</option><option>Bangladesh</option><option>Malaysia</option><option>India</option><option>Pakistan</option><option>International</option></select>
+          <label for="paperLevel">শিক্ষার স্তর</label><select id="paperLevel"><option value="">সব স্তর</option><option>Primary</option><option>Secondary</option><option>Higher Secondary</option><option>Diploma</option><option>Bachelor</option><option>Masters</option><option>Admission</option><option>Professional</option></select>
+          <label for="paperExam">পরীক্ষার নাম</label><input id="paperExam" placeholder="যেমন: SSC, HSC, University">
+          <label for="paperBoard">বোর্ড / বিশ্ববিদ্যালয়</label><input id="paperBoard" placeholder="যেমন: Dhaka Board, DU">
+          <label for="paperSubject">বিষয়</label><input id="paperSubject" placeholder="যেমন: Mathematics, Physics">
+          <label for="paperYear">পরীক্ষার সাল</label><input id="paperYear" type="number" min="1900" max="2100" placeholder="যেমন: 2025">
+          <button class="primary" id="searchExamPapers" type="button">প্রশ্ন খুঁজুন</button><button class="secondary" id="resetExamPapers" type="button">ফিল্টার মুছুন</button>
+        </div>
+        <div class="learning-results-head"><h3>প্রশ্নপত্রের তালিকা</h3><span id="examPaperCount">তথ্য লোড হচ্ছে…</span></div>
+        <div id="examPaperResults" class="learning-book-results" aria-live="polite"><article class="card learning-resource"><p>প্রশ্নপত্রের তালিকা প্রস্তুত হচ্ছে…</p></article></div>
+        <p id="examPaperStatus" class="notice" role="status">যাচাইকৃত প্রশ্নপত্র পাওয়া গেলে এখানে দেখানো হবে।</p>
+      </section>
       <section class="learning-open-catalog card" id="open-book-catalog">
         <span class="eyebrow">OPEN ACCESS · PROJECT GUTENBERG</span>
         <h2>হাজার হাজার বিনামূল্যের উন্মুক্ত বই</h2>
