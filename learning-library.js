@@ -26,28 +26,13 @@
       results.innerHTML=filtered.map((b,i)=>'<article class="card learning-resource"><span class="eyebrow">'+esc(b.country)+' · '+esc(b.education_level)+'</span><h3>'+esc(b.book_title)+'</h3><p>'+esc(b.description||"বিনামূল্যে অনলাইনে পড়ুন।")+'</p><p class="book-meta">বিষয়: '+esc(b.subject)+' · ভাষা: '+esc(b.language||"উল্লেখ নেই")+'</p><p class="book-meta">'+esc(b.publisher||"")+' · উন্মুক্ত অনলাইন বই</p><button type="button" class="primary book-read" data-book-index="'+i+'">বই পড়ুন বিনামূল্যে</button></article>').join("");
       results.querySelectorAll(".book-read").forEach(btn=>btn.addEventListener("click",()=>openReader(filtered[Number(btn.dataset.bookIndex)])));
     }
-    async function openReader(book){
+    function openReader(book){
       if(!book || !book.source_url) {
         status.textContent="এই বইটির পড়ার লিংক এখনো যোগ করা হয়নি।";
         return;
       }
-      if(!client){
-        status.textContent="বই পড়ার আগে OmniHub অ্যাকাউন্ট পরিষেবা সংযুক্ত থাকা প্রয়োজন।";
-        return;
-      }
-      try{
-        const {data,error}=await client.auth.getSession();
-        if(error) throw error;
-        if(!data.session?.user){
-          status.textContent="বই পড়তে আগে OmniHub অ্যাকাউন্ট তৈরি করে Sign in করুন।";
-          const login=$("loginBtn");
-          if(login) login.click();
-          return;
-        }
-      }catch(error){
-        status.textContent="অ্যাকাউন্ট যাচাই করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";
-        return;
-      }
+      // OmniHub sign-in is handled once by the app. Do not ask for another
+      // login or perform a separate account check when a learner taps a book.
       const dialog=$("learningReader"), frame=$("learningReaderFrame"), title=$("learningReaderTitle"), fallback=$("learningReaderFallback");
       if(dialog&&frame&&title&&fallback){
         title.textContent=book.book_title||"বই পড়ুন";
