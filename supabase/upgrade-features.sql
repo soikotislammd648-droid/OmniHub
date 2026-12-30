@@ -237,3 +237,55 @@ begin
   end if;
 end;
 $$;
+
+
+-- One-to-one WebRTC call signaling. Media is peer-to-peer; this table carries
+-- only offer/answer/ICE/control metadata, never audio or video.
+create table if not exists public.call_signals (
+  id bigint generated always as identity primary key,
+  call_id uuid not null,
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  recipient_id uuid not null references auth.users(id) on delete cascade,
+  signal_type text not null check (signal_type in ('offer','answer','ice','reject','hangup','busy')),
+  payload jsonb not null default '{}'::jsonb
+    check (pg_column_size(payload) <= 65536),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '1 day'),
+  check (sender_id <> recipient_id)
+);
+create index if not exists call_signals_recipient_created_idx
+  on public.call_signals (recipient_id, created_at desc);
+create index if not exists call_signals_call_idx
+  on public.call_signals (call_id, created_at);
+alter table public.call_signals enable row level security;
+drop policy if exists "Call participants read their signals" on public.call_signals;
+create policy "Call participants read their signals"
+  on public.call_signals for select to authenticated
+  using (sender_id = (select auth.uid()) or recipient_id = (select auth.uid()));
+drop policy if exists "Signed-in users send call signals" on public.call_signals;
+create policy "Signed-in users send call signals"
+  on public.call_signals for insert to authenticated
+  with check (
+    sender_id = (select auth.uid())
+    and recipient_id <> (select auth.uid())
+  );
+drop policy if exists "Call participants delete their signals" on public.call_signals;
+create policy "Call participants delete their signals"
+  on public.call_signals for delete to authenticated
+  using (sender_id = (select auth.uid()) or recipient_id = (select auth.uid()));
+revoke all on public.call_signals from anon;
+grant select, insert, delete on public.call_signals to authenticated;
+grant usage, select on sequence public.call_signals_id_seq to authenticated;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'call_signals'
+  ) then
+    alter publication supabase_realtime add table public.call_signals;
+  end if;
+end;
+$$;
