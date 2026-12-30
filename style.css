@@ -36,3 +36,14 @@
 .learning-enroll{margin-top:10px}
 @media(max-width:850px){.learning-library-layout{grid-template-columns:1fr}.learning-sidebar{position:static}.learning-subject-directory{grid-template-columns:repeat(2,minmax(0,1fr))}.learning-dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.learning-filters{grid-template-columns:1fr}.learning-book-results{grid-template-columns:1fr}.learning-subject-directory{grid-template-columns:1fr}.learning-official{align-items:flex-start;flex-direction:column}.learning-stat{padding:14px}.learning-stat strong{font-size:22px}}
+
+
+/* Free book reader */
+.learning-reader{width:min(1000px,96vw);height:min(88vh,900px);max-width:none;max-height:none;border:0;border-radius:16px;padding:14px;background:#fff}
+.learning-reader::backdrop{background:#10121bcc}
+.learning-reader-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.learning-reader-head h2{margin:4px 0;font-size:20px}
+.learning-reader-head>div{display:flex;gap:8px;align-items:center}
+.learning-reader iframe{width:100%;height:calc(100% - 100px);border:1px solid var(--border);border-radius:10px;margin-top:10px}
+.book-read{margin-top:8px}
+@media(max-width:600px){.learning-reader{width:96vw;height:92vh;padding:9px}.learning-reader-head{align-items:flex-start}.learning-reader-head h2{font-size:17px}.learning-reader iframe{height:calc(100% - 125px)}}
