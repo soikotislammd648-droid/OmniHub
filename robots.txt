@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://soikotislammd648-droid.github.io/OmniHub/sitemap.xml
