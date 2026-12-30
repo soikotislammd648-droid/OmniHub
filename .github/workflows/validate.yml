@@ -25,6 +25,9 @@ jobs:
           node --check auth.js
           node --check social.js
           node --check market.js
+          node --check learning.js
+          node --check travel.js
+          node --check tasks.js
           node --check supabase-config.js
           node --check service-worker.js
       - name: Validate manifest and required deployment files
@@ -36,11 +39,18 @@ jobs:
           test -s auth.js
           test -s social.js
           test -s market.js
+          test -s learning.js
+          test -s travel.js
+          test -s tasks.js
+          test -s supabase/upgrade-features.sql
           test -s supabase-config.js
           test -s service-worker.js
           test -s manifest.webmanifest
           test -s supabase/schema.sql
           grep -q 'social.js' service-worker.js
           grep -q 'market.js' service-worker.js
+          grep -q 'learning.js' service-worker.js
+          grep -q 'travel.js' service-worker.js
+          grep -q 'tasks.js' service-worker.js
           grep -q 'sitemap.xml' robots.txt
           grep -q 'https://soikotislammd648-droid.github.io/OmniHub/' sitemap.xml
