@@ -113,9 +113,19 @@
       const { data: conversation, error } = await client.from("conversations")
         .insert({ created_by: activeUser.id }).select("id").single();
       if (error) { status("Could not start conversation: " + error.message); return; }
+      // Add both participants. Without the creator's membership row, the
+      // conversation is invisible to the creator and message RLS checks fail.
       const { error: memberError } = await client.from("conversation_members")
-        .insert({ conversation_id: conversation.id, user_id: person.id });
-      if (memberError) { status("Conversation created but member could not be added: " + memberError.message); return; }
+        .insert([
+          { conversation_id: conversation.id, user_id: activeUser.id },
+          { conversation_id: conversation.id, user_id: person.id }
+        ]);
+      if (memberError) {
+        // Avoid leaving an orphaned conversation if the membership insert fails.
+        await client.from("conversations").delete().eq("id", conversation.id);
+        status("Could not add both conversation members: " + memberError.message);
+        return;
+      }
       await loadConversations();
       await openConversation(conversation.id, person.display_name);
     }
