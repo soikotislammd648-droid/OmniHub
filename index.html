@@ -154,6 +154,25 @@
           <p id="learningLibraryStatus" class="notice" role="status">বইয়ের তালিকা প্রস্তুত করা হচ্ছে।</p>
         </div>
       </div>
+      <section class="learning-open-catalog card" id="open-book-catalog">
+        <span class="eyebrow">OPEN ACCESS · PROJECT GUTENBERG</span>
+        <h2>হাজার হাজার বিনামূল্যের উন্মুক্ত বই</h2>
+        <p>Project Gutenberg-এর পাবলিক-ডোমেইন ই-বুক ক্যাটালগ থেকে সরাসরি বই খুঁজুন। এখানে সাহিত্য, গল্প, ইতিহাস, বিজ্ঞানসহ বিভিন্ন বিষয়ের বই আছে। এগুলো সব জাতীয় পাঠ্যবই নয়; শ্রেণিভিত্তিক পাঠ্যবই আলাদা করে যাচাই করে যোগ করা হবে।</p>
+        <div class="learning-filters">
+          <label for="openBookSearch">বই বা লেখকের নাম</label>
+          <input id="openBookSearch" type="search" placeholder="যেমন: mathematics, Shakespeare, গল্প">
+          <label for="openBookTopic">বিষয় / টপিক</label>
+          <input id="openBookTopic" type="search" placeholder="যেমন: children, science, history">
+          <label for="openBookLanguage">ভাষা</label>
+          <select id="openBookLanguage"><option value="">সব ভাষা</option><option value="en">English</option><option value="bn">বাংলা</option><option value="ms">Bahasa Melayu</option><option value="hi">हिन्दी</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="ar">العربية</option></select>
+          <button class="primary" id="searchOpenBooks" type="button">বই খুঁজুন</button>
+          <button class="secondary" id="resetOpenBooks" type="button">সব বই দেখুন</button>
+        </div>
+        <div class="learning-results-head"><h3>উন্মুক্ত বইয়ের ফলাফল</h3><span id="openBookCount">ক্যাটালগ লোড হচ্ছে…</span></div>
+        <div id="openBookResults" class="learning-book-results" aria-live="polite"><article class="card learning-resource"><p>উন্মুক্ত বইয়ের তালিকা আনা হচ্ছে…</p></article></div>
+        <div style="display:flex;justify-content:center;margin-top:16px"><button class="primary" id="loadMoreOpenBooks" type="button" hidden>আরও বই দেখুন</button></div>
+        <p id="openBookStatus" class="notice" role="status">বিনামূল্যের উন্মুক্ত বইয়ের ক্যাটালগ প্রস্তুত হচ্ছে।</p>
+      </section>
       <div class="learning-official card"><div><span class="eyebrow">BANGLADESH · OFFICIAL TEXTBOOK SOURCE</span><h3>NCTB পাঠ্যবই</h3><p>বাংলাদেশের জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ডের বইয়ের তথ্য যাচাই করে OmniHub লাইব্রেরিতে যুক্ত করা হবে।</p></div><a class="secondary" href="https://www.nctb.gov.bd/" target="_blank" rel="noopener">NCTB ওয়েবসাইট ↗</a></div>
       <p class="notice">বইয়ের সংখ্যা ও শিক্ষার্থীর সংখ্যা ডেটাবেস থেকে দেখানো হবে। অনুমতি ছাড়া কপিরাইটযুক্ত বই কপি করে রাখা হবে না; সরকারি ও উন্মুক্ত লাইসেন্সের বই বা অনুমোদিত লিংক ব্যবহার করা হবে।</p>
     </section>
