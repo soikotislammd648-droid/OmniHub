@@ -99,3 +99,16 @@ create policy "Public reads OmniHub photo objects" on storage.objects for select
 drop policy if exists "Users delete own OmniHub photos" on storage.objects;
 create policy "Users delete own OmniHub photos" on storage.objects for delete to authenticated
 using(bucket_id='omnihub-photos' and (storage.foldername(name))[1]=(select auth.uid())::text);
+
+-- Add chat messages to Supabase Realtime when the publication is available.
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (
+       select 1 from pg_publication_tables
+       where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'messages'
+     ) then
+    alter publication supabase_realtime add table public.messages;
+  end if;
+end;
+$$;
