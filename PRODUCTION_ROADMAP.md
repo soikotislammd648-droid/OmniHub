@@ -6,10 +6,10 @@ This document separates features that can be built in the repository from servic
 
 - Public static website hosted on GitHub Pages.
 - Frontend MVP with Home, Social, Shop, Travel, Earn, Learn and Draw sections.
-- Browser-local demo profile; not real authentication.
-- Demo cart; no payment or order processing.
-- Photo preview; no server upload or sales.
-- Starter Supabase SQL schema exists, but deployment to a live project is not verified.
+- Supabase email/password authentication UI and session handling are integrated; real registration, email delivery, database migrations and two-account tests are not yet verified.
+- Marketplace sample cart and server-side order-request code are present; no payment collection, refunds or payouts are active.
+- Photo-library browsing and a private Supabase photo-upload workflow are present; live storage setup and upload tests are not verified, and no photo sales or payouts are active.
+- Supabase SQL schema and feature migrations exist, but applying them to the live project has not been verified.
 - PWA manifest and service worker exist.
 - Android workflow creates a debug wrapper APK; it is not a production Android app or Play Store publication.
 - Search metadata, robots.txt, sitemap.xml and a Google verification HTML file exist. Google ownership verification and indexing status must be checked inside the owner's Google account.
