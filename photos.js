@@ -41,6 +41,14 @@
    }));
    return {items,pageCount:Number(d.page_count)||1};
   }
+  // Load three API pages together so a category opens with up to 60 results.
+  async function fetchOpenverseBatch(startPage){
+   const pages=[startPage,startPage+1,startPage+2].filter(p=>p<=openversePageCount||openversePageCount===1);
+   const results=await Promise.all(pages.map(fetchOpenverse));
+   const unique=new Map();
+   results.flatMap(x=>x.items).forEach(item=>{if(!unique.has(item.image))unique.set(item.image,item);});
+   return {items:[...unique.values()],pageCount:Math.max(1,...results.map(x=>x.pageCount))};
+  }
   async function fetchCommons(){
    const u=new URL("https://commons.wikimedia.org/w/api.php");
    const params={action:"query",format:"json",origin:"*",generator:"search",gsrsearch:"filetype:bitmap "+query,gsrnamespace:"6",gsrlimit:"20",prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:"640"};
@@ -75,10 +83,10 @@
     let result,entry;
     if(provider==="openverse"){
      try{
-      result=await fetchOpenverse(openversePage);
+      result=await fetchOpenverseBatch(openversePage);
       if(result.items.length){
        openversePageCount=result.pageCount;
-       entry={items:result.items,label:"Openverse · পৃষ্ঠা "+openversePage,hasMore:true};
+       entry={items:result.items,label:"Openverse · ছবি "+((openversePage-1)*20+1)+"–"+((openversePage-1)*20+result.items.length),hasMore:openversePage+2<openversePageCount};
       }else{provider="commons";result=await fetchCommons();entry={items:result.items,label:"Wikimedia Commons · পৃষ্ঠা "+commonsPage,hasMore:result.hasMore};}
      }catch(error){
       if(openversePage>1)throw error;
@@ -122,7 +130,7 @@
   next.addEventListener("click",()=>{
    if(loading||next.disabled)return;
    if(historyIndex<history.length-1){historyIndex++;showPage(history[historyIndex],historyIndex);return;}
-   if(provider==="openverse"&&openversePage<openversePageCount){openversePage++;search(false);}
+   if(provider==="openverse"&&openversePage+2<openversePageCount){openversePage+=3;search(false);}
    else{provider="commons";search(false);}
   });
 
