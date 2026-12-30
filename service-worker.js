@@ -1,4 +1,4 @@
-const CACHE_NAME = "omnihub-shell-v6";
+const CACHE_NAME = "omnihub-shell-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
