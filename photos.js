@@ -10,3 +10,48 @@
   client?.auth.getUser().then(({data})=>{if(data.user)load();});
  });
 })();
+
+/* Searchable free-photo catalogue powered by Openverse. Images remain hosted by their original providers. */
+(() => {
+ document.addEventListener("DOMContentLoaded", () => {
+  const root=document.getElementById("photo-market");
+  if(!root) return;
+  const form=root.querySelector("#photoMarketSearch"),queryInput=root.querySelector("#photoMarketQuery");
+  const grid=root.querySelector("#photoMarketGrid"),status=root.querySelector("#photoMarketStatus");
+  const count=root.querySelector("#photoMarketCount"),pageLabel=root.querySelector("#photoMarketPage");
+  const prev=root.querySelector("#photoMarketPrev"),next=root.querySelector("#photoMarketNext");
+  let query="",page=1,pageCount=1,loading=false;
+  const esc=value=>String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  function card(item){
+   const title=esc(item.title||"Untitled photo"),creator=esc(item.creator||"Creator not listed");
+   const license=esc((item.license||"").toUpperCase()+(item.license_version?" "+item.license_version:""));
+   const image=item.thumbnail||item.url,source=item.foreign_landing_url||item.detail_url||item.url;
+   const attribution=esc(item.attribution||((item.title||"Image")+" by "+(item.creator||"Unknown creator")+" · "+(item.license||"Check license")));
+   const downloadable=item.url||source;
+   return '<article class="photo-market-card"><a class="photo-market-image" href="'+esc(source)+'" target="_blank" rel="noopener noreferrer" aria-label="মূল ছবি ও লাইসেন্স দেখুন"><img src="'+esc(image)+'" alt="'+title+'" loading="lazy" referrerpolicy="no-referrer"></a><div class="photo-market-info"><h4>'+title+'</h4><p>ছবির নির্মাতা: '+creator+'</p><p class="photo-market-license">লাইসেন্স: '+(license||"মূল উৎসে যাচাই করুন")+'</p><div class="photo-market-actions"><a class="secondary" href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">উৎস ও লাইসেন্স</a><a class="primary" href="'+esc(downloadable)+'" target="_blank" rel="noopener noreferrer" download>ফ্রি ছবি নিন</a></div><small>'+attribution+'</small></div></article>';
+  }
+  async function search(nextPage=1){
+   if(loading||!query)return;loading=true;page=nextPage;grid.replaceChildren();status.textContent="ছবি খোঁজা হচ্ছে…";prev.disabled=true;next.disabled=true;
+   try{
+    const url=new URL("https://api.openverse.org/v1/images/");
+    url.searchParams.set("q",query);url.searchParams.set("page",String(page));url.searchParams.set("page_size","20");
+    url.searchParams.set("license_type","commercial");url.searchParams.set("mature","false");
+    const response=await fetch(url.toString(),{headers:{Accept:"application/json"}});
+    if(!response.ok)throw new Error(response.status===429?"অনেক অনুরোধ হয়েছে। একটু পরে আবার চেষ্টা করুন।":"ছবির সার্ভার এখন উত্তর দিচ্ছে না।");
+    const data=await response.json();pageCount=Math.max(1,Number(data.page_count)||1);
+    const items=(data.results||[]).filter(item=>item.thumbnail&&(item.url||item.foreign_landing_url));
+    count.textContent=(Number(data.result_count)||0).toLocaleString()+"টি ফলাফল";
+    pageLabel.textContent="পৃষ্ঠা "+page+" / "+pageCount;
+    if(!items.length){status.textContent="এই শব্দে ছবি পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।";return;}
+    grid.innerHTML=items.map(card).join("");
+    status.textContent=items.length+"টি ছবি দেখানো হচ্ছে · মোট আনুমানিক "+(Number(data.result_count)||0).toLocaleString()+"টি ফলাফল।";
+    prev.disabled=page<=1;next.disabled=page>=pageCount;
+   }catch(error){status.textContent=error.message||"ছবি লোড করা যায়নি।";count.textContent="লোড হয়নি";}
+   finally{loading=false;}
+  }
+  form.addEventListener("submit",event=>{event.preventDefault();query=queryInput.value.trim();if(query)search(1);});
+  root.querySelectorAll("[data-photo-query]").forEach(button=>button.addEventListener("click",()=>{query=button.dataset.photoQuery;queryInput.value=query;search(1);}));
+  prev.addEventListener("click",()=>{if(page>1)search(page-1);});
+  next.addEventListener("click",()=>{if(page<pageCount)search(page+1);});
+ });
+})();
