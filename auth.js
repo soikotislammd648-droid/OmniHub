@@ -6,11 +6,22 @@
     const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(config.url || "") &&
       typeof config.anonKey === "string" && config.anonKey.length > 20 &&
       !config.anonKey.includes("YOUR_SUPABASE");
-    const client = configured && window.supabase?.createClient
-      ? window.supabase.createClient(config.url, config.anonKey, {
+    let client = null;
+    let clientInitError = "";
+    try {
+      if (configured && window.supabase?.createClient) {
+        client = window.supabase.createClient(config.url, config.anonKey, {
           auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-        })
-      : null;
+        });
+      } else if (!configured) {
+        clientInitError = "Supabase URL or public key is missing or invalid.";
+      } else {
+        clientInitError = "Supabase library did not load. Check your internet connection and reload the page.";
+      }
+    } catch (error) {
+      clientInitError = error?.message || "Supabase could not be initialized.";
+      console.error("OmniHub authentication initialization failed:", error);
+    }
     window.omnihubSupabase = client;
 
     const modal = document.getElementById("modal");
@@ -79,7 +90,12 @@
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closeAuth();
     });
-    function setStatus(text) { message.textContent = text; }
+    function setStatus(text) {
+      message.textContent = text;
+      message.style.display = "block";
+      message.setAttribute("role", "status");
+      message.setAttribute("aria-live", "polite");
+    }
     function setBusy(value) {
       busy = value;
       const submit = authPanel.querySelector("#omniAuthSubmit");
@@ -120,7 +136,7 @@
       event.preventDefault();
       if (busy) return;
       if (!client) {
-        setStatus("Online accounts are not configured yet. The site owner must add the Supabase Project URL and anon/public key in supabase-config.js, then run supabase/schema.sql in the Supabase SQL Editor.");
+        setStatus("Account service is not ready: " + (clientInitError || "Supabase is unavailable.") + " Please reload the page. If this continues, the site administrator must check the Supabase configuration and database setup.");
         return;
       }
       const email = authPanel.querySelector("#omniEmail").value.trim();
