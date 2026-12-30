@@ -3,3 +3,13 @@
 /* Travel, earning and marketplace additions */
 .section-intro{color:var(--muted);margin:8px 0 0;line-height:1.6}.destination{padding:0;overflow:hidden}.destination img{display:block;width:100%;height:205px;object-fit:cover}.destination-body{padding:20px}.destination-body h3{margin:8px 0}.destination-body a{display:inline-block;color:var(--primary);font-weight:700;margin-top:12px}.rating{font-weight:800;margin-top:14px;color:#b7791f}.rating span{font-weight:500;color:var(--muted);font-size:12px}.notice{font-size:13px;line-height:1.6;color:var(--muted);margin-top:20px}.earning-section{background:#f0efff;max-width:none}.earning-section>.section-head,.earning-section>.grid,.earning-section>.photo-upload-card,.earning-section>.notice{max-width:1176px;margin-left:auto;margin-right:auto}.photo-upload-card{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}.upload-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.upload-label{display:inline-block}.upload-actions input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.upload-status{font-size:12px;color:var(--muted)}.photo-preview{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap}.photo-preview img{width:100px;height:80px;object-fit:cover;border-radius:10px}.category-row{display:flex;gap:9px;overflow-x:auto;padding:2px 0 20px}.category{background:#fff;border:1px solid var(--border);white-space:nowrap}.category.active{background:var(--primary);color:#fff;border-color:var(--primary)}.market-product[hidden]{display:none}
 @media(max-width:800px){.photo-upload-card{grid-template-columns:1fr}.destination img{height:190px}}
+
+/* Asia-wide learning library */
+.learning-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.learning-filters label{font-weight:700;font-size:13px;color:var(--muted)}
+.learning-filters select{width:100%;min-width:0;padding:12px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--text);font:inherit}
+.learning-filters button{grid-column:1/-1;justify-self:start}
+.learning-book-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}
+.learning-resource h3{margin-top:10px}
+.learning-resource a{display:inline-block;margin-top:8px}
+@media(max-width:700px){.learning-filters{grid-template-columns:1fr}.learning-filters button{grid-column:auto;width:100%}.learning-book-results{grid-template-columns:1fr}}
