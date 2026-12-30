@@ -35,6 +35,7 @@
 
     const authPanel = document.createElement("form");
     authPanel.id = "omniAuthPanel";
+    authPanel.noValidate = true;
     authPanel.style.display = "none";
     authPanel.style.marginTop = "14px";
     authPanel.innerHTML = `
@@ -132,8 +133,8 @@
     }
 
     authPanel.querySelector("#omniSwitchMode").addEventListener("click", () => openAuth(mode === "signup" ? "signin" : "signup", selectedRole));
-    authPanel.addEventListener("submit", async (event) => {
-      event.preventDefault();
+    async function handleAuthSubmit(event) {
+      event?.preventDefault();
       if (busy) return;
       if (!client) {
         setStatus("Account service is not ready: " + (clientInitError || "Supabase is unavailable.") + " Please reload the page. If this continues, the site administrator must check the Supabase configuration and database setup.");
@@ -142,7 +143,10 @@
       const email = authPanel.querySelector("#omniEmail").value.trim();
       const password = authPanel.querySelector("#omniPassword").value;
       const displayName = authPanel.querySelector("#omniDisplayName").value.trim();
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return setStatus("Please enter a valid email address.");
+      if (password.length < 8) return setStatus("Password must contain at least 8 characters.");
       if (mode === "signup" && !displayName) return setStatus("Please enter your name.");
+      setStatus("Connecting to OmniHub account service…");
       setBusy(true);
       try {
         if (mode === "signup") {
@@ -172,6 +176,11 @@
       } finally {
         setBusy(false);
       }
+    }
+    authPanel.addEventListener("submit", handleAuthSubmit);
+    authPanel.querySelector("#omniAuthSubmit").addEventListener("click", (event) => {
+      event.preventDefault();
+      handleAuthSubmit(event);
     });
 
     function intercept(buttonId, role) {
