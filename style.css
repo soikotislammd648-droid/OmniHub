@@ -47,3 +47,5 @@
 .learning-reader iframe{width:100%;height:calc(100% - 100px);border:1px solid var(--border);border-radius:10px;margin-top:10px}
 .book-read{margin-top:8px}
 @media(max-width:600px){.learning-reader{width:96vw;height:92vh;padding:9px}.learning-reader-head{align-items:flex-start}.learning-reader-head h2{font-size:17px}.learning-reader iframe{height:calc(100% - 125px)}}
+
+.learning-video-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 4px}.learning-video-controls span{font-size:13px;color:var(--muted)}.learning-video-intro img{display:block;width:100%;height:auto;border-radius:12px}
