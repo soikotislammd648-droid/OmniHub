@@ -98,10 +98,26 @@
    }finally{loading=false;if(rerun){rerun=false;search(true);}}
   }
   form.addEventListener("submit",e=>{e.preventDefault();query=input.value.trim();if(query)search(true);});
-  root.querySelectorAll("[data-photo-query]").forEach(b=>b.addEventListener("click",()=>{
-   query=b.dataset.photoQuery==="all"?"photo":b.dataset.photoQuery;
-   input.value=query;search(true);
-  }));
+  const categoryButtons=[...root.querySelectorAll("[data-photo-query]")];
+  categoryButtons.forEach(b=>{
+   const badge=document.createElement("small");badge.className="photo-category-count";badge.textContent=" · ছবি গণনা হচ্ছে";badge.setAttribute("aria-label","ছবির সংখ্যা গণনা হচ্ছে");b.appendChild(badge);
+   b.addEventListener("click",()=>{
+    query=b.dataset.photoQuery==="all"?"nature | mountain | river | forest | waterfall | ocean | wildlife | flower | travel":b.dataset.photoQuery;
+    input.value=query;search(true);
+   });
+  });
+  // Live totals come from Openverse; no fixed or invented numbers.
+  async function loadCategoryCount(button){
+   const badge=button.querySelector(".photo-category-count");
+   const q=button.dataset.photoQuery==="all"?"nature | mountain | river | forest | waterfall | ocean | wildlife | flower | travel":button.dataset.photoQuery;
+   try{
+    const u=new URL("https://api.openverse.org/v1/images/");u.searchParams.set("q",q);u.searchParams.set("page","1");u.searchParams.set("page_size","1");u.searchParams.set("mature","false");
+    const r=await fetch(u.toString(),{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("count unavailable");
+    const data=await r.json();const total=Number(data.result_count);if(!Number.isFinite(total))throw new Error("count unavailable");
+    badge.textContent=" · "+total.toLocaleString("bn-BD")+"টি ছবি";badge.setAttribute("aria-label","মোট "+total+"টি ছবি");
+   }catch(_){badge.textContent=" · সংখ্যা পাওয়া যায়নি";badge.setAttribute("aria-label","এই মুহূর্তে ছবির সংখ্যা পাওয়া যায়নি");}
+  }
+  (async()=>{for(let i=0;i<categoryButtons.length;i+=2){await Promise.all(categoryButtons.slice(i,i+2).map(loadCategoryCount));if(i+2<categoryButtons.length)await new Promise(resolve=>setTimeout(resolve,350));}})();
   prev.addEventListener("click",()=>{if(loading||historyIndex<=0)return;historyIndex--;showPage(history[historyIndex],historyIndex);});
   next.addEventListener("click",()=>{
    if(loading||next.disabled)return;
