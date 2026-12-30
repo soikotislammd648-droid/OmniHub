@@ -39,6 +39,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (event.key === "Escape") hideModal();
   });
 
+  modalAction?.addEventListener("click", () => {
+    if (typeof pendingAction === "function") {
+      const action = pendingAction;
+      pendingAction = null;
+      action();
+    } else {
+      hideModal();
+    }
+  });
+
   function getName() {
     return localStorage.getItem("omnihub_name");
   }
