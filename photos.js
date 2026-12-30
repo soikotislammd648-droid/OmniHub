@@ -19,7 +19,7 @@
   const grid=root.querySelector("#photoMarketGrid"),status=root.querySelector("#photoMarketStatus");
   const count=root.querySelector("#photoMarketCount"),pageLabel=root.querySelector("#photoMarketPage");
   const prev=root.querySelector("#photoMarketPrev"),next=root.querySelector("#photoMarketNext");
-  let query="",loading=false,provider="openverse",openversePage=1,openversePageCount=1;
+  let query="",loading=false,rerun=false,provider="openverse",openversePage=1,openversePageCount=1;
   let commonsContinue=null,commonsPage=0,history=[],historyIndex=-1;
   const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function renderCard(x){
@@ -67,7 +67,7 @@
    prev.disabled=index===0;next.disabled=!entry.hasMore;
   }
   async function search(reset=true){
-   if(loading||!query)return;
+   if(!query)return;if(loading){rerun=true;return;}
    loading=true;
    if(reset){history=[];historyIndex=-1;provider="openverse";openversePage=1;openversePageCount=1;commonsContinue=null;commonsPage=0;}
    grid.replaceChildren();status.textContent="অনলাইন ছবির সংগ্রহ থেকে খোঁজা হচ্ছে…";prev.disabled=next.disabled=true;
@@ -95,7 +95,7 @@
    }catch(e){
     status.textContent="ছবি লোড হয়নি: "+(e.message||"ইন্টারনেট সংযোগ পরীক্ষা করুন");
     count.textContent="লোড হয়নি";
-   }finally{loading=false;}
+   }finally{loading=false;if(rerun){rerun=false;search(true);}}
   }
   form.addEventListener("submit",e=>{e.preventDefault();query=input.value.trim();if(query)search(true);});
   root.querySelectorAll("[data-photo-query]").forEach(b=>b.addEventListener("click",()=>{
