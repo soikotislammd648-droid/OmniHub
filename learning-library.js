@@ -27,12 +27,16 @@
       results.querySelectorAll(".book-read").forEach(btn=>btn.addEventListener("click",()=>openReader(filtered[Number(btn.dataset.bookIndex)])));
     }
     function openReader(book){
-      const dialog=$("learningReader"), frame=$("learningReaderFrame"), title=$("learningReaderTitle"), fallback=$("learningReaderFallback");
-      if(!dialog||!frame)return;
-      title.textContent=book.book_title;
-      frame.src=book.source_url;
-      fallback.href=book.source_url;
-      dialog.showModal();
+      if(!book || !book.source_url) {
+        status.textContent="এই বইটির পড়ার লিংক এখনো যোগ করা হয়নি।";
+        return;
+      }
+      // Open the publisher's free reader directly. Many publishers block iframe embedding.
+      const link=document.createElement("a");
+      link.href=book.source_url;
+      link.target="_blank";
+      link.rel="noopener noreferrer";
+      link.click();
     }
     $("learningReaderClose")?.addEventListener("click",()=>$("learningReader").close());
     $("learningReader")?.addEventListener("close",()=>{const frame=$("learningReaderFrame");if(frame)frame.src="about:blank";});
