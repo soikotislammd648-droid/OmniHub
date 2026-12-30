@@ -142,11 +142,70 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  $$(".lesson").forEach((button) => {
+  // Built-in starter lessons work without an external account or backend.
+  const courseLibrary = {
+    Mathematics: [
+      ["Understanding percentages", "A percentage means “out of 100”. To find 20% of 50, convert 20% to 0.20 and multiply: 50 × 0.20 = 10. So 20% of 50 is 10.", "What is 10% of 80?", "8"],
+      ["Fractions made simple", "A fraction shows part of a whole. In 3/4, the top number (3) is the numerator and the bottom number (4) is the denominator. If a pizza is cut into 4 equal slices and you eat 3, you ate 3/4.", "In the fraction 2/5, what is the denominator?", "5"],
+      ["Basic algebra", "An equation says two expressions are equal. If x + 4 = 9, subtract 4 from both sides: x = 5. Whatever you do to one side, do to the other.", "Solve: x + 3 = 7. What is x?", "4"]
+    ],
+    Programming: [
+      ["What is a website?", "A website is a collection of pages opened in a browser. HTML describes the page structure, CSS controls its appearance, and JavaScript adds interaction.", "Which language describes a web page's structure?", "HTML"],
+      ["Your first JavaScript idea", "JavaScript can store information in variables. Example: const userName = 'Amina'; stores a name that your program can use later. Use meaningful variable names.", "Which keyword declares a variable that should not be reassigned?", "const"],
+      ["Make a button respond", "A click event runs code when a visitor presses a button. Example: button.addEventListener('click', () => { alert('Hello!'); }); This is the basis of interactive web apps.", "Which event is used when a user presses a button?", "click"]
+    ],
+    Languages: [
+      ["Useful English greetings", "Hello = সালাম/হ্যালো. Good morning = সুপ্রভাত. How are you? = আপনি কেমন আছেন? A polite reply is: I am fine, thank you.", "How do you say “আপনি কেমন আছেন?” in English?", "How are you?"],
+      ["Build a simple sentence", "A basic English sentence often follows Subject + Verb + Object. Example: “I (subject) learn (verb) English (object).”", "In “I read a book”, what is the verb?", "read"],
+      ["Ask politely", "Use “Could you please…?” to make a polite request. Example: “Could you please help me?” is more polite than a direct command.", "Complete the polite request: “Could you please ___ me?”", "help"]
+    ]
+  };
+
+  $(".lesson").forEach((button) => {
     button.addEventListener("click", () => {
       const card = button.closest(".card");
-      const course = card?.querySelector("h3")?.textContent || "Course";
-      info(course, "This is a course preview. Lesson materials, student progress and instructor tools have not been connected yet.");
+      const course = card?.querySelector("h3")?.textContent || "Mathematics";
+      const lessons = courseLibrary[course];
+      if (!lessons) return info(course, "Course materials are being prepared.");
+      let index = Number(localStorage.getItem("omnihub_progress_" + course) || 0);
+      if (index >= lessons.length) index = 0;
+
+      const showLesson = () => {
+        const [title, body, question, answer] = lessons[index];
+        openModal({
+          title: course + " · Lesson " + (index + 1) + ": " + title,
+          text: body + "\\n\\nQuick check: " + question,
+          actionText: "Check answer",
+          showInput: true,
+          inputPlaceholder: "Type your answer",
+          onAction: () => {
+            const given = modalInput.value.trim().toLowerCase();
+            if (given !== answer.toLowerCase()) {
+              modalText.textContent = body + "\\n\\nTry again: " + question + "\\nHint: think about the key idea in this lesson.";
+              modalInput.value = "";
+              modalInput.focus();
+              return;
+            }
+            index += 1;
+            localStorage.setItem("omnihub_progress_" + course, String(index));
+            if (index < lessons.length) {
+              openModal({
+                title: "Correct! Lesson completed",
+                text: "Great work. Your " + course + " progress is saved on this device. Continue to the next lesson when ready.",
+                actionText: "Next lesson",
+                onAction: showLesson
+              });
+            } else {
+              openModal({
+                title: "Course completed!",
+                text: "You completed all " + lessons.length + " starter lessons in " + course + ". Your progress is saved on this device.",
+                actionText: "Finish"
+              });
+            }
+          }
+        });
+      };
+      showLesson();
     });
   });
 
