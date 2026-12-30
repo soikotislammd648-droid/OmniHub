@@ -42,6 +42,7 @@
         window.open(book.source_url,"_blank","noopener");
       }
     }
+    document.addEventListener("click",e=>{const btn=e.target.closest(".library-portal-open");if(!btn)return;openReader({book_title:btn.dataset.title,source_url:btn.dataset.url});});
     $("learningReaderClose")?.addEventListener("click",()=>$("learningReader").close());
     $("learningReader")?.addEventListener("close",()=>{const frame=$("learningReaderFrame");if(frame)frame.src="about:blank";});
     // Render the free catalogue immediately; remote database data is optional.
