@@ -70,6 +70,15 @@
       authPanel.style.display = "none";
       showBaseControls(true);
     }
+
+    // Keep the injected auth form in sync whenever the shared modal closes.
+    close?.addEventListener("click", closeAuth);
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeAuth();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeAuth();
+    });
     function setStatus(text) { message.textContent = text; }
     function setBusy(value) {
       busy = value;
