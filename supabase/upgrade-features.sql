@@ -65,3 +65,37 @@ drop policy if exists "Users read own task submissions" on public.task_submissio
 create policy "Users read own task submissions" on public.task_submissions for select to authenticated using(user_id=(select auth.uid()));
 drop policy if exists "Users create own task submissions" on public.task_submissions;
 create policy "Users create own task submissions" on public.task_submissions for insert to authenticated with check(user_id=(select auth.uid()));
+
+-- Private seller-owned photo originals. Public read is limited to approved listings.
+create table if not exists public.photo_listings (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete cascade,
+ title text not null check(char_length(title) between 2 and 120),
+ description text not null default '' check(char_length(description)<=1500),
+ image_path text not null,
+ price numeric(12,2) not null check(price>0),
+ currency text not null check(currency ~ '^[A-Z]{3}$'),
+ status text not null default 'pending' check(status in ('pending','approved','rejected')),
+ created_at timestamptz not null default now()
+);
+create index if not exists photo_listings_user_created_idx on public.photo_listings(user_id,created_at desc);
+alter table public.photo_listings enable row level security;
+drop policy if exists "Anyone reads approved photo listings" on public.photo_listings;
+create policy "Anyone reads approved photo listings" on public.photo_listings for select using(status='approved' or user_id=(select auth.uid()));
+drop policy if exists "Users create own photo listings" on public.photo_listings;
+create policy "Users create own photo listings" on public.photo_listings for insert to authenticated with check(user_id=(select auth.uid()) and status='pending');
+drop policy if exists "Users delete own pending photo listings" on public.photo_listings;
+create policy "Users delete own pending photo listings" on public.photo_listings for delete to authenticated using(user_id=(select auth.uid()) and status='pending');
+
+-- Create a public-read bucket; uploads are restricted to each user's own folder.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('omnihub-photos','omnihub-photos',true,10485760,array['image/jpeg','image/png','image/webp'])
+on conflict(id) do update set public=true,file_size_limit=10485760,allowed_mime_types=array['image/jpeg','image/png','image/webp'];
+drop policy if exists "Users upload own OmniHub photos" on storage.objects;
+create policy "Users upload own OmniHub photos" on storage.objects for insert to authenticated
+with check(bucket_id='omnihub-photos' and (storage.foldername(name))[1]=(select auth.uid())::text);
+drop policy if exists "Public reads OmniHub photo objects" on storage.objects;
+create policy "Public reads OmniHub photo objects" on storage.objects for select using(bucket_id='omnihub-photos');
+drop policy if exists "Users delete own OmniHub photos" on storage.objects;
+create policy "Users delete own OmniHub photos" on storage.objects for delete to authenticated
+using(bucket_id='omnihub-photos' and (storage.foldername(name))[1]=(select auth.uid())::text);
