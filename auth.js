@@ -47,6 +47,7 @@
       <input id="omniPassword" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters" style="display:block;width:100%;box-sizing:border-box;margin-bottom:12px;padding:12px;border:1px solid #bbb;border-radius:8px">
       <button type="submit" id="omniAuthSubmit" class="primary" style="width:100%">Create account</button>
       <button type="button" id="omniSwitchMode" class="linkbtn" style="width:100%;margin-top:8px">Already have an account? Sign in</button>
+      <button type="button" id="omniForgotPassword" class="linkbtn" style="width:100%;margin-top:6px">Forgot password?</button>
     `;
     box.appendChild(authPanel);
     let mode = "signup";
@@ -133,6 +134,27 @@
     }
 
     authPanel.querySelector("#omniSwitchMode").addEventListener("click", () => openAuth(mode === "signup" ? "signin" : "signup", selectedRole));
+    authPanel.querySelector("#omniForgotPassword").addEventListener("click", async () => {
+      if (!client) return setStatus("Password recovery is unavailable because the account service is not connected.");
+      const email = authPanel.querySelector("#omniEmail").value.trim();
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        return setStatus("Enter your registered email address first, then tap Forgot password.");
+      }
+      const resetButton = authPanel.querySelector("#omniForgotPassword");
+      resetButton.disabled = true;
+      setStatus("Sending password reset email…");
+      try {
+        const { error } = await client.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + window.location.pathname
+        });
+        if (error) throw error;
+        setStatus("If this email is registered, a password reset link has been sent. Check your inbox and spam folder.");
+      } catch (error) {
+        setStatus(error.message || "Could not send the password reset email. Please try again.");
+      } finally {
+        resetButton.disabled = false;
+      }
+    });
     async function handleAuthSubmit(event) {
       event?.preventDefault();
       if (busy) return;
