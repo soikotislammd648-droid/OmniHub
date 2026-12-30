@@ -109,7 +109,8 @@ alter table public.courses enable row level security;
 alter table public.lessons enable row level security;
 alter table public.enrollments enable row level security;
 
--- Profiles: signed-in users can read profiles; users can update only their own.
+-- Profile roles are assigned by trusted signup flow/admin tooling only.
+-- Users may edit display_name and avatar_url, but cannot promote themselves to admin.
 drop policy if exists "Profiles are readable by signed-in users" on public.profiles;
 create policy "Profiles are readable by signed-in users"
 on public.profiles for select to authenticated using (true);
@@ -117,12 +118,48 @@ drop policy if exists "Users update own profile" on public.profiles;
 create policy "Users update own profile"
 on public.profiles for update to authenticated
 using (auth.uid() = id) with check (auth.uid() = id);
+revoke update on public.profiles from authenticated;
+grant update (display_name, avatar_url) on public.profiles to authenticated;
+
+-- SECURITY DEFINER helpers avoid recursive RLS evaluation on conversation_members.
+create or replace function public.is_conversation_member(p_conversation_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.conversation_members cm
+    where cm.conversation_id = p_conversation_id
+      and cm.user_id = (select auth.uid())
+  );
+$;
+
+create or replace function public.is_conversation_creator(p_conversation_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.conversations c
+    where c.id = p_conversation_id
+      and c.created_by = (select auth.uid())
+  );
+$;
+
+revoke all on function public.is_conversation_member(uuid) from public, anon;
+revoke all on function public.is_conversation_creator(uuid) from public, anon;
+grant execute on function public.is_conversation_member(uuid) to authenticated;
+grant execute on function public.is_conversation_creator(uuid) to authenticated;
 
 -- Conversations and members are visible only to members.
 drop policy if exists "Members read conversations" on public.conversations;
 create policy "Members read conversations"
 on public.conversations for select to authenticated
-using (exists (select 1 from public.conversation_members cm where cm.conversation_id = id and cm.user_id = auth.uid()));
+using (public.is_conversation_member(id));
 drop policy if exists "Signed-in users create conversations" on public.conversations;
 create policy "Signed-in users create conversations"
 on public.conversations for insert to authenticated
@@ -131,23 +168,20 @@ with check (created_by = auth.uid());
 drop policy if exists "Members read membership" on public.conversation_members;
 create policy "Members read membership"
 on public.conversation_members for select to authenticated
-using (exists (select 1 from public.conversation_members mine where mine.conversation_id = conversation_id and mine.user_id = auth.uid()));
+using (public.is_conversation_member(conversation_id));
 drop policy if exists "Creator adds conversation members" on public.conversation_members;
 create policy "Creator adds conversation members"
 on public.conversation_members for insert to authenticated
-with check (exists (select 1 from public.conversations c where c.id = conversation_id and c.created_by = auth.uid()));
+with check (public.is_conversation_creator(conversation_id));
 
 drop policy if exists "Members read messages" on public.messages;
 create policy "Members read messages"
 on public.messages for select to authenticated
-using (exists (select 1 from public.conversation_members cm where cm.conversation_id = conversation_id and cm.user_id = auth.uid()));
+using (public.is_conversation_member(conversation_id));
 drop policy if exists "Members send own messages" on public.messages;
 create policy "Members send own messages"
 on public.messages for insert to authenticated
-with check (sender_id = auth.uid() and exists (
-  select 1 from public.conversation_members cm
-  where cm.conversation_id = conversation_id and cm.user_id = auth.uid()
-));
+with check (sender_id = auth.uid() and public.is_conversation_member(conversation_id));
 
 -- Public storefront reads active listings; only the seller can manage their own.
 drop policy if exists "Anyone reads active products" on public.products;
