@@ -11,24 +11,35 @@ document.addEventListener("DOMContentLoaded", () => {
   const closeButton = $("#closeModal");
   let pendingAction = null;
   let cartCount = 0;
+  let modalReturnFocus = null;
 
   function openModal({ title, text, actionText = "Close", showInput = false, inputPlaceholder = "Your name", onAction = null }) {
     if (!modal) return;
+    modalReturnFocus = document.activeElement;
     modalTitle.textContent = title;
     modalText.textContent = text;
-    modalAction.textContent = actionText;
-    modalAction.style.display = actionText ? "inline-block" : "none";
-    modalInput.style.display = showInput ? "block" : "none";
-    modalInput.placeholder = inputPlaceholder;
-    modalInput.value = "";
+    if (modalAction) {
+      modalAction.textContent = actionText;
+      modalAction.style.display = actionText ? "inline-block" : "none";
+    }
+    if (modalInput) {
+      modalInput.style.display = showInput ? "block" : "none";
+      modalInput.placeholder = inputPlaceholder;
+      modalInput.value = "";
+    }
+    modal.setAttribute("aria-hidden", "false");
     pendingAction = onAction;
     modal.classList.add("show");
-    if (showInput) modalInput.focus();
+    (showInput ? modalInput : closeButton)?.focus();
   }
 
   function hideModal() {
-    modal?.classList.remove("show");
+    if (!modal) return;
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
     pendingAction = null;
+    if (modalReturnFocus && typeof modalReturnFocus.focus === "function") modalReturnFocus.focus();
+    modalReturnFocus = null;
   }
 
   closeButton?.addEventListener("click", hideModal);
@@ -211,20 +222,42 @@ document.addEventListener("DOMContentLoaded", () => {
   const photoInput = $("#photoInput");
   const photoStatus = $("#photoStatus");
   const photoPreview = $("#photoPreview");
+  let photoObjectUrls = [];
+
+  function clearPhotoPreviews() {
+    photoObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+    photoObjectUrls = [];
+    photoPreview?.replaceChildren();
+  }
+
   photoInput?.addEventListener("change", () => {
-    const files = Array.from(photoInput.files || []);
-    if (photoStatus) photoStatus.textContent = files.length ? files.length + " photo(s) selected" : "No photos selected";
+    clearPhotoPreviews();
+    const selectedFiles = Array.from(photoInput.files || []);
+    const files = selectedFiles.filter((file) => file.type.startsWith("image/"));
+    if (photoStatus) {
+      const skipped = selectedFiles.length - files.length;
+      photoStatus.textContent = files.length
+        ? files.length + " image(s) selected" + (skipped ? "; " + skipped + " non-image file(s) skipped" : "")
+        : "No photos selected";
+    }
     if (photoPreview) {
-      photoPreview.replaceChildren();
       files.slice(0, 8).forEach((file) => {
-        if (!file.type.startsWith("image/")) return;
         const image = document.createElement("img");
         image.alt = "Selected photo preview";
-        image.src = URL.createObjectURL(file);
+        const objectUrl = URL.createObjectURL(file);
+        photoObjectUrls.push(objectUrl);
+        image.src = objectUrl;
         photoPreview.appendChild(image);
       });
+      if (files.length > 8) {
+        const note = document.createElement("span");
+        note.className = "upload-status";
+        note.textContent = "Showing the first 8 photos.";
+        photoPreview.appendChild(note);
+      }
     }
   });
+  window.addEventListener("pagehide", clearPhotoPreviews);
   $("#photoSubmit")?.addEventListener("click", () => {
     const count = photoInput?.files?.length || 0;
     info("Photo listing preparation", count
