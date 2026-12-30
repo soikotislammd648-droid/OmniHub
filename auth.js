@@ -11,6 +11,7 @@
           auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
         })
       : null;
+    window.omnihubSupabase = client;
 
     const modal = document.getElementById("modal");
     const title = document.getElementById("modalTitle");
