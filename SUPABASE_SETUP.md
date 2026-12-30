@@ -1,30 +1,24 @@
 # Supabase setup for OmniHub
 
-This repository now includes a starter database schema at `supabase/schema.sql`.
+OmniHub now contains a browser-side email/password sign-up and sign-in interface. Real accounts become available only after the owner connects a Supabase project and applies the database schema.
 
-## What this setup provides
-- Supabase Auth user records and a profile row created automatically on sign-up
-- Role field for member, business, student and teacher profiles
-- Conversation membership and private-message tables with row-level security
-- Public active product listings with seller-only management
-- Published courses, lessons and student enrollment tables with row-level security
+## Required owner setup (one time)
+1. Create a project at https://supabase.com/dashboard.
+2. Open **SQL Editor**, paste the complete contents of `supabase/schema.sql`, and run it.
+3. Open **Project Settings → API** and copy the **Project URL** and **anon/public key**.
+4. Edit `supabase-config.js` in this GitHub repository. Replace `YOUR_SUPABASE_PROJECT_URL` and `YOUR_SUPABASE_ANON_PUBLIC_KEY` with those two public values, then commit the file.
+5. In **Authentication → URL Configuration**, set the Site URL to `https://soikotislammd648-droid.github.io/OmniHub/` and add that same URL to the allowed redirect URLs.
+6. Keep email confirmation enabled. Configure a production SMTP provider before opening registration to the public; Supabase's default email service has restrictive sending limits.
+7. Test sign-up, verification, sign-in, session persistence and sign-out with a separate test email before announcing account availability.
 
-## Setup required from the project owner
-1. Create a Supabase project at https://supabase.com/dashboard.
-2. In the project, open **SQL Editor**, create a query, paste all of `supabase/schema.sql`, and run it.
-3. Open **Project Settings → API** and copy the **Project URL** and **anon/public key** only.
-4. Share the Project URL and anon/public key here if you want the frontend wired to this project. These are public client configuration values, but never share the `service_role` key, database password, or personal login password.
-5. In **Authentication → URL Configuration**, add the GitHub Pages site URL to the allowed redirect URLs.
-6. Enable email confirmation and configure an SMTP provider before inviting real users.
+## Security
+- The anon/public key is intended for browser use when Row Level Security is correctly configured.
+- Never place a `service_role` key, database password, SMTP password or personal account password in this repository or browser code.
+- Keep Row Level Security enabled. Review and test policies before storing real user data.
+- Configure CAPTCHA/rate limits and production email delivery before public launch.
+- Email/password registration is for users who meet the minimum age and applicable local requirements.
 
-## What is not live yet
-The SQL creates a secure starting data model, but it does not itself create a finished application interface. OmniHub's current frontend is not yet connected to Supabase. Real-time chat UI, image/file uploads, payment checkout, WebRTC calls, moderation and admin operations still need implementation and testing. Payments must be handled by a payment provider's server-side integration; secret keys must never be placed in this static site.
+## Current scope
+The account interface supports member, business and student sign-up roles, email/password sign-in, email verification messaging, persistent Supabase sessions and sign-out. The profile row is created by the database trigger in `supabase/schema.sql`.
 
-## Security notes
-- Conversation membership checks use restricted security-definer helper functions to avoid recursive row-level-security policies.
-- Profile users can update only their display name and avatar URL; the role column is not client-editable, so a user cannot promote their own account to admin.
-- The schema is a starter for a new project. Review and test every policy with separate member, business, teacher and student accounts before real user data is stored.
-- Do not disable Row Level Security.
-- Do not put the service_role key or database password in browser JavaScript.
-- The initial schema is a foundation, not a completed production security audit.
-- Test policies using separate test accounts before making the site public.
+Real-time chat, photo storage, marketplace payments, task payouts, video/audio calling, moderation and admin operations are separate features and are not made live by enabling authentication alone. Payment provider secret keys must remain server-side.
