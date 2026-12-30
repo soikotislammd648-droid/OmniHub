@@ -12,26 +12,27 @@ OmniHub is an all-in-one web platform MVP combining social connection, travel di
 - Responsive landing page and section navigation
 - Supabase email/password sign-up and sign-in interface, with email verification messaging and session handling
 - Supabase-backed direct messaging code (requires the live schema and successful tests with separate accounts)
-- Local demo shopping cart and category filters; no checkout or orders
-- Three built-in starter courses (Mathematics, Programming and English) with short lessons, answer checks and device-local progress
+- Seller product listings, local cart, and authenticated order-request records (no payment processing)
+- Three built-in starter courses (Mathematics, Programming and English) with short lessons, answer checks and local progress; account sync requires the feature upgrade SQL
 - Touch/mouse drawing canvas with PNG export
-- Travel inspiration cards with map links; displayed ratings are illustrative, not verified reviews
+- Travel inspiration cards with map links and community reviews (requires the feature upgrade SQL; sample ratings remain illustrative)
 - Local photo selection and preview; no server upload or payouts
+- Authenticated task-sample submissions; these are not paid tasks
 - Installable PWA shell and service worker
 
 ## Production status — important
 
 The website and latest frontend code are deployed. GitHub Actions syntax validation and Pages deployment succeeded for the latest account-form fix.
 
-**Real account creation has not yet been verified end-to-end.** The repository contains a Supabase project URL and browser publishable key, but the owner-controlled Supabase database schema, authentication redirect settings, email delivery and real-user tests have not been confirmed. Apply the SQL in [supabase/schema.sql](supabase/schema.sql) using the Supabase SQL Editor, then follow [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
+**Real account creation has not yet been verified end-to-end.** The repository contains a Supabase project URL and browser publishable key, but the owner-controlled Supabase database schema, authentication redirect settings, email delivery and real-user tests have not been confirmed. Apply [supabase/schema.sql](supabase/schema.sql) and then [supabase/upgrade-features.sql](supabase/upgrade-features.sql) using the Supabase SQL Editor, then follow [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
 
 Until that verification is complete, do not treat OmniHub registration or messaging as production-ready and do not enter sensitive information.
 
 Other features that are not production services yet:
 - Audio/video calling is not connected to a signaling/TURN provider.
-- Product cards and cart are demonstrations; checkout, orders, refunds and delivery are not active.
+- Order requests are recorded but do not charge money; seller acceptance, payment, refunds and delivery are not active.
 - Photo selection is local only; uploads, licensing, sales and payouts are not active.
-- Task cards are examples; no paid task provider or guaranteed earnings is connected.
+- Task sample submissions are stored for the user's portfolio; no paid task provider or guaranteed earnings is connected.
 - The Android workflow builds a debug APK wrapper that opens the website; it is not a Play Store release.
 
 ## Security
